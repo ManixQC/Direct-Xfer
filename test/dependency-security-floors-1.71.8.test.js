@@ -34,8 +34,11 @@ test(`${pkg.version} dependency declarations keep Express 4 patched floors and r
   assert.equal(pkg.dependencies['node-forge'], undefined);
   assert.doesNotMatch(pkg.dependencies.express, /4\.19\.2/);
   assert.equal(pkg.overrides['proxy-addr'], '2.0.8');
-  assert.equal(pkg.overrides['brace-expansion'], '5.0.12');
-  assert.equal(pkg.overrides && pkg.overrides.qs, '6.16.0');
+  assert.equal(pkg.overrides['body-parser'], '1.20.9');
+  assert.equal(pkg.overrides['readdir-glob'], '4.0.1');
+  assert.equal(pkg.overrides.minimatch, '11.0.30');
+  assert.equal(pkg.overrides['brace-expansion'], '5.1.6');
+  assert.equal(pkg.overrides && pkg.overrides.qs, '6.17.2');
 });
 
 test(`${pkg.version} lockfile resolves dependency floors and the patched qs override`, () => {
@@ -45,9 +48,11 @@ test(`${pkg.version} lockfile resolves dependency floors and the patched qs over
   assert.equal(lock.packages[''].dependencies['node-forge'], undefined);
   assert.ok(atLeast(lock.packages['node_modules/express'].version, '4.22.2'));
   assert.equal(lock.packages['node_modules/node-forge'], undefined);
+  assert.ok(atLeast(lock.packages['node_modules/body-parser'].version, '1.20.9'));
+  assert.ok(atLeast(lock.packages['node_modules/minimatch'].version, '11.0.8'));
   const qsEntries = Object.entries(lock.packages).filter(([name, meta]) => /(?:^|\/)node_modules\/qs$/.test(name) && meta && meta.version);
   assert.ok(qsEntries.length >= 1, 'lockfile must contain qs');
   for (const [name, meta] of qsEntries) {
-    assert.ok(atLeast(meta.version, '6.16.0'), `${name} must resolve qs >= 6.16.0`);
+    assert.ok(atLeast(meta.version, '6.17.2'), `${name} must resolve qs >= 6.17.2`);
   }
 });

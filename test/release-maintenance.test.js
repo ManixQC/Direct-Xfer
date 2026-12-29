@@ -25,12 +25,18 @@ test(`${releaseVersion} keeps the audited dependency maintenance baseline`, () =
   assert.equal(lock.packages['node_modules/express'].version, '4.22.3');
   assert.equal(pkg.dependencies['node-forge'], undefined);
   assert.equal(lock.packages['node_modules/node-forge'], undefined);
-  assert.equal(pkg.dependencies.nodemailer, '^10.1.0');
-  assert.equal(lock.packages['node_modules/nodemailer'].version, '10.1.0');
-  assert.equal(pkg.overrides && pkg.overrides.qs, '6.16.0');
-  assert.equal(lock.packages['node_modules/qs'].version, '6.16.0');
+  assert.equal(pkg.dependencies.nodemailer, '^10.1.4');
+  assert.equal(lock.packages['node_modules/nodemailer'].version, '10.1.4');
+  assert.equal(pkg.overrides && pkg.overrides.qs, '6.17.2');
+  assert.equal(lock.packages['node_modules/qs'].version, '6.17.2');
+  assert.equal(pkg.overrides && pkg.overrides['body-parser'], '1.20.9');
+  assert.equal(lock.packages['node_modules/body-parser'].version, '1.20.9');
   assert.equal(lock.packages['node_modules/proxy-addr'].version, '2.0.8');
-  assert.equal(lock.packages['node_modules/brace-expansion'].version, '5.0.12');
+  assert.equal(pkg.overrides && pkg.overrides['readdir-glob'], '4.0.1');
+  assert.equal(lock.packages['node_modules/readdir-glob'].version, '4.0.1');
+  assert.equal(pkg.overrides && pkg.overrides.minimatch, '11.0.30');
+  assert.equal(lock.packages['node_modules/minimatch'].version, '11.0.30');
+  assert.equal(lock.packages['node_modules/brace-expansion'].version, '5.1.6');
 });
 
 test(`${releaseVersion} PWA release metadata advances atomically without release-specific test literals`, () => {

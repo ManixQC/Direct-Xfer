@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-10-13T14:40:19.793Z",
+  "generatedAt": "2026-12-29T15:41:55.184Z",
   "scope": [
     "server.js",
     "lib",
@@ -10,7 +10,7 @@
     "oauth-broker/cloudflare-worker/src"
   ],
   "filesScanned": 128,
-  "regexLiteralEstimate": 4543,
+  "regexLiteralEstimate": 4544,
   "decoderInventory": [
     {
       "file": "lib/assets/oauth-broker-worker.mjs",

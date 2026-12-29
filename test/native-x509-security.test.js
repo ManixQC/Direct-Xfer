@@ -82,3 +82,50 @@ test('native TLS reuses legacy multivalued-RDN CA without corrupting the issuer 
     assert.equal(manager(dir).loadTlsOptions().cert,cert.cert,'valid signed leaf must not rotate on restart');
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('native certificate signing encodes serial numbers in canonical DER regardless of leading zeros or sign bit', () => {
+  const pair = crypto.generateKeyPairSync('rsa', { modulusLength:2048, publicExponent:0x10001 });
+  const priv = native.pki.privateKeyFromPem(pair.privateKey.export({ type:'pkcs1', format:'pem' }));
+  const pub = native.pki.publicKeyFromPem(pair.publicKey.export({ type:'pkcs1', format:'pem' }));
+  const cases = [
+    ['004a112233445566778899aabbccddee', '4a112233445566778899aabbccddee'],
+    ['00000001', '01'],
+    ['00007f112233445566778899aabbccdd', '7f112233445566778899aabbccdd'],
+    ['008a112233445566778899aabbccddee', '8a112233445566778899aabbccddee'],
+    ['00008a112233445566778899aabbccdd', '8a112233445566778899aabbccdd'],
+    ['8a112233445566778899aabbccddee', '8a112233445566778899aabbccddee'],
+    ['7f4a112233445566778899aabbccddee', '7f4a112233445566778899aabbccddee'],
+    ['1', '01'],
+    ['abc', '0abc'],
+  ];
+  for (const [inputSerial, expectedSerial] of cases) {
+    const cert = native.pki.createCertificate();
+    cert.publicKey = pub;
+    cert.serialNumber = inputSerial;
+    cert.validity.notBefore = new Date(Date.now() - 60000);
+    cert.validity.notAfter = new Date(Date.now() + 86400000);
+    cert.setSubject([{ name:'commonName', value:'Direct-Xfer DER Serial Test' }]);
+    cert.setIssuer([{ name:'commonName', value:'Direct-Xfer DER Serial Test' }]);
+    cert.sign(priv);
+    const parsed = new crypto.X509Certificate(cert.pem);
+    assert.equal(parsed.verify(pair.publicKey), true, `signature must verify for serial ${inputSerial}`);
+    assert.equal(cert.serialNumber, expectedSerial, `canonical serial mismatch for ${inputSerial}`);
+    assert.equal(parsed.serialNumber.toLowerCase().replace(/^0+/, ''), expectedSerial.replace(/^0+/, ''));
+    if (OPENSSL_AVAILABLE && inputSerial === '004a112233445566778899aabbccddee') {
+      const check = spawnSync('openssl', ['x509', '-noout', '-serial'], { input:cert.pem, encoding:'utf8', timeout:5000 });
+      assert.equal(check.status, 0, check.stderr);
+      assert.match(check.stdout.trim().toLowerCase(), /serial=4a112233445566778899aabbccddee$/);
+    }
+  }
+  for (const badSerial of ['0', '00', '0000', 'not-hex']) {
+    const cert = native.pki.createCertificate();
+    cert.publicKey = pub;
+    cert.serialNumber = badSerial;
+    cert.validity.notBefore = new Date(Date.now() - 60000);
+    cert.validity.notAfter = new Date(Date.now() + 86400000);
+    cert.setSubject([{ name:'commonName', value:'Direct-Xfer DER Serial Test' }]);
+    cert.setIssuer([{ name:'commonName', value:'Direct-Xfer DER Serial Test' }]);
+    assert.throws(() => cert.sign(priv), /serial number/i, `invalid serial ${badSerial} must be rejected`);
+  }
+});
+

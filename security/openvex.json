@@ -61,7 +61,7 @@
         }
       ],
       "status": "fixed",
-      "impact_statement": "Direct-Xfer 1.72.6 forces transitive qs to 6.16.0, which contains the arrayLimit/comma parser fix."
+      "impact_statement": "Direct-Xfer 1.72.6 forces transitive qs to 6.17.2, which contains the arrayLimit/comma parser fix."
     },
     {
       "vulnerability": {
@@ -73,7 +73,7 @@
         }
       ],
       "status": "fixed",
-      "impact_statement": "Direct-Xfer 1.72.6 forces transitive qs to 6.16.0, which contains the attacker-controlled isBuffer denial-of-service fix."
+      "impact_statement": "Direct-Xfer 1.72.6 forces transitive qs to 6.17.2, which contains the attacker-controlled isBuffer denial-of-service fix."
     },
     {
       "vulnerability": {
@@ -81,11 +81,11 @@
       },
       "products": [
         {
-          "@id": "pkg:golang/github.com/rclone/rclone@v1.75.2"
+          "@id": "pkg:golang/github.com/rclone/rclone@v1.76.1"
         }
       ],
       "status": "fixed",
-      "impact_statement": "The Direct-Xfer container builds rclone v1.75.2 with Go 1.26.9 and verifies embedded golang.org/x/crypto v0.57.0 in go version -m output."
+      "impact_statement": "The Direct-Xfer container builds rclone v1.76.1 with Go 1.26.12 and verifies embedded golang.org/x/crypto v0.61.0 in go version -m output."
     },
     {
       "vulnerability": {
@@ -93,11 +93,11 @@
       },
       "products": [
         {
-          "@id": "pkg:golang/github.com/rclone/rclone@v1.75.2"
+          "@id": "pkg:golang/github.com/rclone/rclone@v1.76.1"
         }
       ],
       "status": "fixed",
-      "impact_statement": "Direct-Xfer keeps rclone v1.75.2 source but updates its embedded google.golang.org/grpc module to v1.85.0-dev.0.20260825072537-93e31b48545e, the exact upstream security-fix version for CVE-2026-84445, and verifies it in go version -m output before publishing the container binary."
+      "impact_statement": "Direct-Xfer builds rclone v1.76.1 with Go 1.26.12 and updates its embedded google.golang.org/grpc module to v1.86.0 (incorporating the CVE-2026-84445 fix), verified in go version -m output before publishing the container binary."
     },
     {
       "vulnerability": {
@@ -145,7 +145,91 @@
         }
       ],
       "status": "fixed",
-      "impact_statement": "Nodemailer 10.1.0 includes the RFC 5322 comment parsing fix for recipient-domain validation."
+      "impact_statement": "Nodemailer 10.1.4 includes the RFC 5322 comment parsing fix for recipient-domain validation."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-8c8m-p3m8-cjg8"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/direct-xfer@1.72.6"
+        }
+      ],
+      "status": "fixed",
+      "impact_statement": "Nodemailer 10.1.4 closes nested RFC 5322 comments only at the outermost closing parenthesis in addressparser."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-m943-m63m-w62w"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/direct-xfer@1.72.6"
+        }
+      ],
+      "status": "fixed",
+      "impact_statement": "Nodemailer 10.1.4 honours quoted strings and comments inside address groups in addressparser."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-85x2-q946-cp5h"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/direct-xfer@1.72.6"
+        }
+      ],
+      "status": "fixed",
+      "impact_statement": "Nodemailer 10.1.4 honours quoted local parts inside angle-addr headers in addressparser."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-27r3-jxmh-p828"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/direct-xfer@1.72.6"
+        }
+      ],
+      "status": "fixed",
+      "impact_statement": "Direct-Xfer pins body-parser 1.20.9 via npm overrides, resolving the compressed request trailing-bytes denial-of-service issue."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-6pq8-jhm2-2vcw"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/direct-xfer@1.72.6"
+        }
+      ],
+      "status": "fixed",
+      "impact_statement": "Direct-Xfer pins qs 6.17.2 via npm overrides, resolving the comma arrayFormat non-callable toString TypeError DoS."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-g3hv-75wg-m249"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/direct-xfer@1.72.6"
+        }
+      ],
+      "status": "fixed",
+      "impact_statement": "Direct-Xfer pins readdir-glob 4.0.1 and minimatch 11.0.30 via npm overrides, resolving the minimatch globparts amplification DoS."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-c859-jr93-m5j4"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/direct-xfer@1.72.6"
+        }
+      ],
+      "status": "fixed",
+      "impact_statement": "Direct-Xfer pins minimatch 11.0.30 via npm overrides, resolving the minimatch.escape() mismatch advisory."
     }
   ]
 }

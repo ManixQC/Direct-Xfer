@@ -124,8 +124,8 @@ namespace DirectXfer.WindowsServerHost
         private static readonly IDictionary<string, string> CriticalRuntimeSha256 =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
-                { "package.json", "8fdf54ec169c4a1f6a57d36880c7d751eaff119dbfc4f54174099a5527355543" },
-                { "package-lock.json", "b35e9423b28aef9b1008c53f0ef8303a22681cfb41606714b34b09504b8b8131" },
+                { "package.json", "2c0f0c4b7142cac121aab3287b8b7859239f6e198786f261cc75788637337600" },
+                { "package-lock.json", "83a424f3e421eb7dbb163197e61e34aa7d025423bc24574e7009a7e389719ff8" },
                 { "server.js", "3c3e5d2fb770c3030f328795d3d16963df095d45c76ea0a10016e842ec2e9ccd" },
                 { "lib/core-utils.js", "5b80d10afa030ccf8ebff5eb70147e4216f4a095821633be6f89aa11b73e2550" },
                 { "lib/server/config.js", "210656fbb97a22442b06fa4df0a049eff78a76438615bd7a428213e101888df6" },
@@ -194,7 +194,7 @@ namespace DirectXfer.WindowsServerHost
                 { "lib/server/admin-dashboard-routes.js", "40af6d8d6561ca72a1047f3a7b913e2f0e079790205a02f4f21835665c98c37f" },
                 { "lib/server/admin-diagnostics-routes.js", "17c399c04d35a47f121e5002d61e88f69421ccf4301bd8765e3a680aef747387" },
                 { "lib/server/public-pages.js", "ebcd2362e89461f11b469bfbd3df91665a18c804242766936be281d6bdec6708" },
-                { "lib/server/native-x509-compat.js", "a4f28285221df14c300f2920d203eebc3e61fc2bbc54d54ac22a15f46ee84f08" },
+                { "lib/server/native-x509-compat.js", "1977367b062f01e0353c5aa2ed7534e62063e3678264fe998ff2478f5cd0d0fe" },
                 { "lib/server/tls-manager.js", "30f9b1ec9f8d31b0a5e06b3411b5e3764fe4f9c002a3e72cc4f379dad81cd809" },
                 { "lib/server/network-services.js", "2990ebac4110a78a9fd763c609ad7ebb08aa2fc1464a0f76700ef53aaa1aa593" },
                 { "lib/server/windows-install-preferences.js", "2ea81b6c40e0e96aaab8ecff8cee6003db8fd943e43d2b2019c12676671b5494" },
@@ -227,7 +227,7 @@ namespace DirectXfer.WindowsServerHost
                 { "public/oauth-bridge.js", "f187b933e88d08161932e80c8da7d6d7acc9d386df6b7f09f73070ab22c925c3" },
                 { "public/google-oauth-complete.js", "da9a4028d6c3e4e5f3bae22921a18eceb105b89aecd0fc42b21a9bdde86520cc" },
                 { "public/style.css", "17f5b1bd8bec7ff4e888e5e4753cde20effe5aef0acb2857b902ac96605b1ea3" },
-                { "node_modules/express/package.json", "c7db3b72582355c80cdcef1ad7b2c9a8f53557550724c6bef8502e9818c2ebe7" }
+                { "node_modules/express/package.json", "0a1770344ae7215b2a8e4f31be9f08d726253d4ded2c8b820ec1db8c7c00d000" }
             };
 
         private readonly EventWaitHandle _stopEvent;

@@ -108,18 +108,18 @@ test('1.70.22 enables no-new-privs and removes the capability bounding set befor
 });
 
 test('1.70.22 treats rclone source, toolchain, module metadata and licence as one verified build unit', () => {
-  assert.match(dockerfile, /ARG DX_RCLONE_BUILD_VERSION=v1\.75\.2/);
-  assert.match(dockerfile, /ARG DX_RCLONE_GO_BUILD_VERSION=1\.26\.9/);
-  assert.match(dockerfile, /ARG DX_RCLONE_X_CRYPTO_VERSION=v0\.57\.0/);
-  assert.match(dockerfile, /ARG DX_RCLONE_X_NET_VERSION=v0\.60\.0/);
-  assert.match(dockerfile, /ARG DX_RCLONE_X_IMAGE_VERSION=v0\.45\.0/);
-  assert.match(dockerfile, /ARG DX_RCLONE_GRPC_VERSION=v1\.85\.0-dev\.0\.20260825072537-93e31b48545e/);
+  assert.match(dockerfile, /ARG DX_RCLONE_BUILD_VERSION=v1\.76\.1/);
+  assert.match(dockerfile, /ARG DX_RCLONE_GO_BUILD_VERSION=1\.26\.12/);
+  assert.match(dockerfile, /ARG DX_RCLONE_X_CRYPTO_VERSION=v0\.61\.0/);
+  assert.match(dockerfile, /ARG DX_RCLONE_X_NET_VERSION=v0\.65\.0/);
+  assert.match(dockerfile, /ARG DX_RCLONE_X_IMAGE_VERSION=v0\.47\.0/);
+  assert.match(dockerfile, /ARG DX_RCLONE_GRPC_VERSION=v1\.86\.0/);
   assert.match(dockerfile, /@sha256:116d58cbd88c1297624acc6e967a060012422bacf9930927e23fb719189c6f36/);
   assert.match(dockerfile, /ENV GOTOOLCHAIN=local \\\n    GOSUMDB=sum\.golang\.org/);
-  assert.match(dockerfile, /test "\$\{DX_RCLONE_BUILD_VERSION\}" = "v1\.75\.2"/);
-  assert.match(dockerfile, /test "\$\{DX_RCLONE_X_CRYPTO_VERSION\}" = "v0\.57\.0"/);
-  assert.match(dockerfile, /test "\$\{DX_RCLONE_X_IMAGE_VERSION\}" = "v0\.45\.0"/);
-  assert.match(dockerfile, /test "\$\{DX_RCLONE_GRPC_VERSION\}" = "v1\.85\.0-dev\.0\.20260825072537-93e31b48545e"/);
+  assert.match(dockerfile, /test "\$\{DX_RCLONE_BUILD_VERSION\}" = "v1\.76\.1"/);
+  assert.match(dockerfile, /test "\$\{DX_RCLONE_X_CRYPTO_VERSION\}" = "v0\.61\.0"/);
+  assert.match(dockerfile, /test "\$\{DX_RCLONE_X_IMAGE_VERSION\}" = "v0\.47\.0"/);
+  assert.match(dockerfile, /test "\$\{DX_RCLONE_GRPC_VERSION\}" = "v1\.86\.0"/);
   assert.doesNotMatch(dockerfile, /go get "golang\.org\/x\/(?:crypto|image)@/);
   assert.doesNotMatch(dockerfile, /go mod edit -require=.*golang\.org\/x\/(?:crypto|image)/);
   assert.match(dockerfile, /go list -m -f '\{\{\.Version\}\}' golang\.org\/x\/crypto/);

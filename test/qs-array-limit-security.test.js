@@ -22,18 +22,18 @@ function atLeast(actual, minimum) {
   return true;
 }
 
-test(`${pkg.version} keeps Express on 4.22.3 and forces qs 6.16.0 for GHSA-x5fp-wj9c-mxmx and GHSA-4mjr-xmp4-gh2g`, () => {
+test(`${pkg.version} keeps Express on 4.22.3 and forces qs 6.17.2 for GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g and GHSA-6pq8-jhm2-2vcw`, () => {
   assert.equal(pkg.version, lock.version);
   assert.equal(lock.packages[''].version, pkg.version);
   assert.equal(pkg.dependencies.express, '^4.22.3');
   assert.equal(lock.packages['node_modules/express'].version, '4.22.3');
-  assert.equal(pkg.overrides && pkg.overrides.qs, '6.16.0');
+  assert.equal(pkg.overrides && pkg.overrides.qs, '6.17.2');
 
   const qsEntries = Object.entries(lock.packages)
     .filter(([name, meta]) => /(?:^|\/)node_modules\/qs$/.test(name) && meta && meta.version);
   assert.ok(qsEntries.length >= 1, 'qs must be present in the lockfile');
   for (const [name, meta] of qsEntries) {
-    assert.ok(atLeast(meta.version, '6.16.0'), `${name} resolves vulnerable qs ${meta.version}`);
+    assert.ok(atLeast(meta.version, '6.17.2'), `${name} resolves vulnerable qs ${meta.version}`);
   }
 });
 
@@ -64,4 +64,15 @@ test(`${pkg.version} exercises the attacker-controlled isBuffer stringify regres
   }
   const parsed = qs.parse('x%5Bconstructor%5D%5BisBuffer%5D=y', { plainObjects: true });
   assert.doesNotThrow(() => qs.stringify(parsed));
+});
+
+test(`${pkg.version} exercises the comma arrayFormat non-callable toString regression (GHSA-6pq8-jhm2-2vcw)`, () => {
+  let qs;
+  try {
+    qs = require('qs');
+  } catch (error) {
+    assert.equal(error && error.code, 'MODULE_NOT_FOUND');
+    return;
+  }
+  assert.doesNotThrow(() => qs.stringify({ a: [{ toString: null }] }, { arrayFormat: 'comma' }));
 });

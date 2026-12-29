@@ -44,6 +44,44 @@
   },
   "components": [
     {
+      "bom-ref": "@isaacs/nonrecursive-glob-match@1.1.14",
+      "type": "library",
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.14",
+      "scope": "required",
+      "description": "a single-path-portion glob matcher not subject to recursive backtracking ReDoS",
+      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@isaacs/nonrecursive-glob-match"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.14.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/isaacs/nonrecursive-glob-match.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7aa8f33663f0d40c8ba943a04be08f2cf098934e6f999d725d979483e32fd058366130ad3d6553f3bfcc7fd61b9a176fa78312a544287ec99ee39c3aa63fa9f5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BlueOak-1.0.0"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "abort-controller@3.0.0",
       "type": "library",
       "name": "abort-controller",
@@ -888,13 +926,13 @@
       ]
     },
     {
-      "bom-ref": "body-parser@1.20.6",
+      "bom-ref": "body-parser@1.20.9",
       "type": "library",
       "name": "body-parser",
-      "version": "1.20.6",
+      "version": "1.20.9",
       "scope": "required",
       "description": "Node.js body parsing middleware",
-      "purl": "pkg:npm/body-parser@1.20.6",
+      "purl": "pkg:npm/body-parser@1.20.9",
       "properties": [
         {
           "name": "cdx:npm:package:path",
@@ -904,25 +942,13 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/body-parser/-/body-parser-1.20.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/expressjs/body-parser.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/expressjs/body-parser#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/expressjs/body-parser/issues"
+          "url": "https://registry.npmjs.org/body-parser/-/body-parser-1.20.9.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a79b40cd2e7b8b9315f5f6450e3f4b788893644b9f6d27b6783a333fe12585e494ab59bbe0246ad63238998343755b3dbd0ced5c52ee93f19de81593770449e6"
+          "content": "148488431579bbdd58f60bee16adeafed03fa93a8b267dc0851704bf2a33ca1253879381145b6ff36ec074753b45bc9cb78afe05ad7ff7da056b5637cae16c77"
         }
       ],
       "licenses": [
@@ -934,13 +960,13 @@
       ]
     },
     {
-      "bom-ref": "brace-expansion@5.0.12",
+      "bom-ref": "brace-expansion@5.1.6",
       "type": "library",
       "name": "brace-expansion",
-      "version": "5.0.12",
+      "version": "5.1.6",
       "scope": "required",
       "description": "Brace expansion as known from sh/bash",
-      "purl": "pkg:npm/brace-expansion@5.0.12",
+      "purl": "pkg:npm/brace-expansion@5.1.6",
       "properties": [
         {
           "name": "cdx:npm:package:path",
@@ -950,25 +976,17 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz"
+          "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz"
         },
         {
           "type": "vcs",
           "url": "git+https://github.com/juliangruber/brace-expansion.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/juliangruber/brace-expansion#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/juliangruber/brace-expansion/issues"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "628bd0debce168b308ac38cd0cc90d4b4d6d79af77aa11211b9c72f1febe47497e770dca8bee6c0a822823de368ae2d94c75a881692d830543854d3d88d12299"
+          "content": "e6510543e974c9cc329d191cedff429f2df63dedad981bc4d86eeab655d1f9b168dbbd23f4dd2fe69503b89403cdbcc53f05631048a3b3bd0531e027bf86ec4b"
         }
       ],
       "licenses": [
@@ -4538,14 +4556,14 @@
       ]
     },
     {
-      "bom-ref": "minimatch@10.2.6",
+      "bom-ref": "minimatch@11.0.30",
       "type": "library",
       "name": "minimatch",
-      "version": "10.2.6",
+      "version": "11.0.30",
       "scope": "required",
-      "author": "Isaac Z. Schlueter",
+      "author": "Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me)",
       "description": "a glob matcher in javascript",
-      "purl": "pkg:npm/minimatch@10.2.6",
+      "purl": "pkg:npm/minimatch@11.0.30",
       "properties": [
         {
           "name": "cdx:npm:package:path",
@@ -4555,25 +4573,17 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz"
+          "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.30.tgz"
         },
         {
           "type": "vcs",
           "url": "git+ssh://git@github.com/isaacs/minimatch.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/minimatch#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/minimatch/issues"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "be92d012cf952c2af59d4d015d2d3b99a628170943007d209e042ebadb71230bad0c510c1ead9b957fbcbe98310dd2b72753f08c22627a9efb3a2b536782e5d4"
+          "content": "ee317fa7b14303f16e365ba23fbe47d590474e924b40d0153afe062e8acad83b9afa338d111b8c6b06c427765ae541e62b847121ee0db61ff8e33a4c4030febb"
         }
       ],
       "licenses": [
@@ -4724,14 +4734,14 @@
       ]
     },
     {
-      "bom-ref": "nodemailer@10.1.0",
+      "bom-ref": "nodemailer@10.1.4",
       "type": "library",
       "name": "nodemailer",
-      "version": "10.1.0",
+      "version": "10.1.4",
       "scope": "required",
       "author": "Andris Reinman",
       "description": "Easy as cake e-mail sending from your Node.js applications",
-      "purl": "pkg:npm/nodemailer@10.1.0",
+      "purl": "pkg:npm/nodemailer@10.1.4",
       "properties": [
         {
           "name": "cdx:npm:package:path",
@@ -4741,7 +4751,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/nodemailer/-/nodemailer-10.1.0.tgz"
+          "url": "https://registry.npmjs.org/nodemailer/-/nodemailer-10.1.4.tgz"
         },
         {
           "type": "vcs",
@@ -4759,7 +4769,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "7d75bc02e941db968e4eec1f45857a96a1f27f3d95338aebe121971f4de613bc79ce7114a732f99aee9a9c0454a5937bef8e198b0926af803148b3c9b0142ca6"
+          "content": "12c327391da846fe0b1a75af1e0715624910e0eda3f0a3b8593c3a97e3c7478b0e5e8f1202022b6b1b449c60e6a2d8db86fd210ecbb722e0c81599bc897c0ee0"
         }
       ],
       "licenses": [
@@ -5424,13 +5434,13 @@
       ]
     },
     {
-      "bom-ref": "qs@6.16.0",
+      "bom-ref": "qs@6.17.2",
       "type": "library",
       "name": "qs",
-      "version": "6.16.0",
+      "version": "6.17.2",
       "scope": "required",
       "description": "A querystring parser that supports nesting and arrays, with a depth limit",
-      "purl": "pkg:npm/qs@6.16.0",
+      "purl": "pkg:npm/qs@6.17.2",
       "properties": [
         {
           "name": "cdx:npm:package:path",
@@ -5440,25 +5450,21 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/qs/-/qs-6.16.0.tgz"
+          "url": "https://registry.npmjs.org/qs/-/qs-6.17.2.tgz"
         },
         {
           "type": "vcs",
-          "url": "git+https://github.com/ljharb/qs.git"
+          "url": "https://github.com/ljharb/qs.git"
         },
         {
           "type": "website",
           "url": "https://github.com/ljharb/qs"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/ljharb/qs/issues"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "87a7e1388691ac80f609b118d9faacfbbb7e517668f8c2c09d4e60448abce6e16d76250f09db00a4c947857a202953381ccd8355b22318d4d3607d8e7263f5bc"
+          "content": "6efa42d7f140c82b3d378ccea2ee527ca1dfcb31270da74dbaca4c98128553b7a7c54e8cc760ccb438576af06cd86dd20b54a9c8384990e93922720830c124b3"
         }
       ],
       "licenses": [
@@ -5610,14 +5616,14 @@
       ]
     },
     {
-      "bom-ref": "readdir-glob@3.0.0",
+      "bom-ref": "readdir-glob@4.0.1",
       "type": "library",
       "name": "readdir-glob",
-      "version": "3.0.0",
+      "version": "4.0.1",
       "scope": "required",
       "author": "Yann Armelin",
       "description": "Recursive fs.readdir with streaming API and glob filtering.",
-      "purl": "pkg:npm/readdir-glob@3.0.0",
+      "purl": "pkg:npm/readdir-glob@4.0.1",
       "properties": [
         {
           "name": "cdx:npm:package:path",
@@ -5627,7 +5633,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/readdir-glob/-/readdir-glob-3.0.0.tgz"
+          "url": "https://registry.npmjs.org/readdir-glob/-/readdir-glob-4.0.1.tgz"
         },
         {
           "type": "vcs",
@@ -5636,16 +5642,12 @@
         {
           "type": "website",
           "url": "https://github.com/Yqnn/node-readdir-glob"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/Yqnn/node-readdir-glob/issues"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "021341d8a80a79526bd7a9caf4b2d96c93569d8a13db766bba634a14379b1c17640bc2874aa5a8f3bd49014868582fd1b6311576a34c16933aaabc116da52aa7"
+          "content": "4f61f0b424ff4a7d89caae24004f304e6094e2274268adc422e076297ad9a620e8cdab88956d893a14902544899a5f091dd294f10a084d56ce9b777ea7665362"
         }
       ],
       "licenses": [
@@ -7256,10 +7258,14 @@
       "dependsOn": [
         "archiver@8.0.0",
         "express@4.22.3",
-        "nodemailer@10.1.0",
+        "nodemailer@10.1.4",
         "qrcode@1.5.4",
         "web-push@3.6.7"
       ]
+    },
+    {
+      "ref": "@isaacs/nonrecursive-glob-match@1.1.14",
+      "dependsOn": []
     },
     {
       "ref": "abort-controller@3.0.0",
@@ -7297,7 +7303,7 @@
         "lazystream@1.0.1",
         "normalize-path@3.0.0",
         "readable-stream@4.7.0",
-        "readdir-glob@3.0.0",
+        "readdir-glob@4.0.1",
         "tar-stream@3.2.0",
         "zip-stream@7.0.5"
       ]
@@ -7369,7 +7375,7 @@
       "dependsOn": []
     },
     {
-      "ref": "body-parser@1.20.6",
+      "ref": "body-parser@1.20.9",
       "dependsOn": [
         "bytes@3.1.2",
         "content-type@1.0.5",
@@ -7379,14 +7385,14 @@
         "http-errors@2.0.1",
         "iconv-lite@0.4.24",
         "on-finished@2.4.1",
-        "qs@6.16.0",
+        "qs@6.17.2",
         "raw-body@2.5.3",
         "type-is@1.6.18",
         "unpipe@1.0.0"
       ]
     },
     {
-      "ref": "brace-expansion@5.0.12",
+      "ref": "brace-expansion@5.1.6",
       "dependsOn": [
         "balanced-match@4.0.4"
       ]
@@ -7578,7 +7584,7 @@
       "dependsOn": [
         "accepts@1.3.8",
         "array-flatten@1.1.1",
-        "body-parser@1.20.6",
+        "body-parser@1.20.9",
         "content-disposition@0.5.4",
         "content-type@1.0.5",
         "cookie@0.7.2",
@@ -7597,7 +7603,7 @@
         "parseurl@1.3.3",
         "path-to-regexp@0.1.13",
         "proxy-addr@2.0.8",
-        "qs@6.16.0",
+        "qs@6.17.2",
         "range-parser@1.2.1",
         "safe-buffer@5.2.1",
         "send@0.19.2",
@@ -7829,9 +7835,10 @@
       "dependsOn": []
     },
     {
-      "ref": "minimatch@10.2.6",
+      "ref": "minimatch@11.0.30",
       "dependsOn": [
-        "brace-expansion@5.0.12"
+        "@isaacs/nonrecursive-glob-match@1.1.14",
+        "brace-expansion@5.1.6"
       ]
     },
     {
@@ -7847,7 +7854,7 @@
       "dependsOn": []
     },
     {
-      "ref": "nodemailer@10.1.0",
+      "ref": "nodemailer@10.1.4",
       "dependsOn": []
     },
     {
@@ -7920,7 +7927,7 @@
       ]
     },
     {
-      "ref": "qs@6.16.0",
+      "ref": "qs@6.17.2",
       "dependsOn": [
         "es-define-property@1.0.1",
         "side-channel@1.1.1"
@@ -7950,9 +7957,9 @@
       ]
     },
     {
-      "ref": "readdir-glob@3.0.0",
+      "ref": "readdir-glob@4.0.1",
       "dependsOn": [
-        "minimatch@10.2.6"
+        "minimatch@11.0.30"
       ]
     },
     {

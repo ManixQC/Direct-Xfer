@@ -3,16 +3,16 @@
 # but pin the distribution so package provenance does not change silently.
 # The rclone toolchain is pinned more strictly because its Go stdlib is copied
 # into the final binary and therefore becomes part of the runtime attack surface.
-ARG DX_RCLONE_BUILD_VERSION=v1.75.2
-ARG DX_RCLONE_GO_BUILD_VERSION=1.26.9
-ARG DX_RCLONE_X_CRYPTO_VERSION=v0.57.0
-ARG DX_RCLONE_X_IMAGE_VERSION=v0.45.0
-ARG DX_RCLONE_X_NET_VERSION=v0.60.0
-ARG DX_RCLONE_GRPC_VERSION=v1.85.0-dev.0.20260825072537-93e31b48545e
+ARG DX_RCLONE_BUILD_VERSION=v1.76.1
+ARG DX_RCLONE_GO_BUILD_VERSION=1.26.12
+ARG DX_RCLONE_X_CRYPTO_VERSION=v0.61.0
+ARG DX_RCLONE_X_IMAGE_VERSION=v0.47.0
+ARG DX_RCLONE_X_NET_VERSION=v0.65.0
+ARG DX_RCLONE_GRPC_VERSION=v1.86.0
 ARG DX_TESSERACT_BUILD_VERSION=5.5.3
 ARG DX_TESSERACT_BUILD_COMMIT=db0ec62f81b0737fbbe184d8fea40af5738f8eef
 # Keep the already verified immutable Go builder digest. An authenticated,
-# SHA-256-pinned official Go 1.26.9 toolchain is overlaid below; this avoids
+# SHA-256-pinned official Go 1.26.12 toolchain is overlaid below; this avoids
 # depending on a mutable Docker tag for a critical security compiler update.
 FROM golang:1.26.6-bookworm@sha256:116d58cbd88c1297624acc6e967a060012422bacf9930927e23fb719189c6f36 AS rclone-builder
 ARG DX_RCLONE_BUILD_VERSION
@@ -27,20 +27,20 @@ ARG DX_RCLONE_GRPC_VERSION
 # Go's machine-readable binary metadata instead of parsing rclone's human-facing
 # version report, whose formatting is not an API and must never break the image.
 # IMPORTANT: do not name Docker build args RCLONE_VERSION/RCLONE_*: rclone imports
-# RCLONE_* environment variables as CLI flags, and RCLONE_VERSION=v1.75.2 is
+# RCLONE_* environment variables as CLI flags, and RCLONE_VERSION=v1.76.1 is
 # interpreted as the boolean --version flag, which makes every rclone invocation fail.
 # GOTOOLCHAIN=local forbids an implicit toolchain download.
-# The Go archive SHA-256 values come from the official docker-library/golang
-# 1.26/bookworm Dockerfile (Go 1.26.9). Never download an unchecked toolchain.
+# The Go archive SHA-256 values come from the official go.dev/dl/?mode=json
+# manifest (Go 1.26.12). Never download an unchecked toolchain.
 RUN set -eux; \
   case "$(dpkg --print-architecture)" in \
-    amd64)   go_arch=amd64;   go_sha256=42d158b4d8f7b61ac0a830567c940a86098fb7aac52e467a5ebec03ef5cc2f8d ;; \
-    arm64)   go_arch=arm64;   go_sha256=4a97373d49fcacdcf3694fea368a500b00ee3e963974f3e7514132717632f052 ;; \
-    armhf)   go_arch=armv6l;  go_sha256=4e7427224d6200800b8c8b9b05b2cb1868df0fb950f57843cf51b1060d91a0c8 ;; \
-    i386)    go_arch=386;     go_sha256=dea88a548986e02d02f6f24f7ea8a886cd5d6e583419247955a140cd84a74d77 ;; \
-    ppc64el) go_arch=ppc64le; go_sha256=a21a65001146ca0c6c022c690d5418f8298c5513a81fb5eed42f6cdb29f40063 ;; \
-    riscv64) go_arch=riscv64; go_sha256=05cc69a7d000154d5913527bbb6cbad89808fb7362e5ab83949b1a269112665e ;; \
-    s390x)   go_arch=s390x;   go_sha256=4cea4b77caedc8869a4f1f9301ec42b526e09020f72235d019acacd2c4441550 ;; \
+    amd64)   go_arch=amd64;   go_sha256=625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f ;; \
+    arm64)   go_arch=arm64;   go_sha256=f9d17b1a3568a74cf5ff519f43de64dd6b90460fb0fc875324b3df8aba991428 ;; \
+    armhf)   go_arch=armv6l;  go_sha256=b74cda955e76d84e418ab126fb8f2c4deeecb182230e36e5e33851d316d9f5b7 ;; \
+    i386)    go_arch=386;     go_sha256=27c90290e0dd678741bf3d517e2b7b846b1e4e1239dd6e58ac26064f7e93239a ;; \
+    ppc64el) go_arch=ppc64le; go_sha256=8e4067a1923b4410b7b988850276c150d35305bc771bbab49328c53723f8b304 ;; \
+    riscv64) go_arch=riscv64; go_sha256=8894082f552e989c102fff81ad206a5ee7afcd436e31fc20dbb32cdff42f7954 ;; \
+    s390x)   go_arch=s390x;   go_sha256=92421d83e1b15eb3fc18cd2028aaebaff77cf22ece79e8bd6b608d584f19f4f8 ;; \
     *) echo "Unsupported Go compiler architecture" >&2; exit 1 ;; \
   esac; \
   wget -qO /tmp/go-upgrade.tar.gz "https://dl.google.com/go/go${DX_RCLONE_GO_BUILD_VERSION}.linux-${go_arch}.tar.gz"; \
@@ -54,14 +54,15 @@ ENV GOTOOLCHAIN=local \
     GOPROXY=https://proxy.golang.org,direct \
     GODEBUG=http2client=0
 RUN mkdir -p /out /src \
-  && test "${DX_RCLONE_BUILD_VERSION}" = "v1.75.2" \
-  && test "${DX_RCLONE_X_CRYPTO_VERSION}" = "v0.57.0" \
-  && test "${DX_RCLONE_X_NET_VERSION}" = "v0.60.0" \
-  && test "${DX_RCLONE_X_IMAGE_VERSION}" = "v0.45.0" \
-  && test "${DX_RCLONE_GRPC_VERSION}" = "v1.85.0-dev.0.20260825072537-93e31b48545e" \
+  && test "${DX_RCLONE_BUILD_VERSION}" = "v1.76.1" \
+  && test "${DX_RCLONE_X_CRYPTO_VERSION}" = "v0.61.0" \
+  && test "${DX_RCLONE_X_NET_VERSION}" = "v0.65.0" \
+  && test "${DX_RCLONE_X_IMAGE_VERSION}" = "v0.47.0" \
+  && test "${DX_RCLONE_GRPC_VERSION}" = "v1.86.0" \
   && test "$(go env GOVERSION)" = "go${DX_RCLONE_GO_BUILD_VERSION}"
-# rclone v1.75.2 is the upstream security release incorporating Go 1.26.9,
-# golang.org/x/net v0.60.0, x/crypto v0.57.0 and x/image v0.45.0.
+# rclone v1.76.1 incorporates patched chi/v5 (v5.5.0), klauspost/compress (v1.20.3),
+# otel/trace (v1.47.0), and x/image (v0.47.0). Overlaid with Go 1.26.12, x/net v0.65.0
+# (upgrading x/crypto to v0.61.0 via MVS), and grpc v1.86.0.
 # Verify the embedded module graph, not the human-facing version text.
 RUN set -eux; \
   retry_go() { \
@@ -82,10 +83,10 @@ WORKDIR /src/rclone
 
 # GitHub-hosted Docker builds occasionally see transient HTTP/2 stream resets from
 # proxy.golang.org/sum.golang.org. Keep checksum verification enabled, force the
-# simpler HTTP/1.1 transport, and retry only network operations. The v1.75.2 tag
-# already pins the patched crypto/net/image modules. The gRPC dependency is
-# forced to its security-fix release as an independent fail-closed floor. The
-# resolved graph is then verified and fails closed if any security floor regresses.
+# simpler HTTP/1.1 transport, and retry only network operations. The v1.76.1 tag
+# brings patched chi/compress/otel/x-image modules; gRPC and x/net are forced to
+# their security-fix releases as independent fail-closed floors (x/net v0.65.0 also
+# advances x/crypto to v0.61.0 via MVS). The resolved graph is verified fail-closed.
 RUN set -eux; \
   retry_go() { \
     attempt=1; \
@@ -96,6 +97,7 @@ RUN set -eux; \
     done; \
   }; \
   retry_go go get "google.golang.org/grpc@${DX_RCLONE_GRPC_VERSION}"; \
+  retry_go go get "golang.org/x/net@${DX_RCLONE_X_NET_VERSION}"; \
   retry_go go mod download all; \
   test "$(go list -m -f '{{.Version}}' golang.org/x/crypto)" = "${DX_RCLONE_X_CRYPTO_VERSION}"; \
   test "$(go list -m -f '{{.Version}}' golang.org/x/net)" = "${DX_RCLONE_X_NET_VERSION}"; \

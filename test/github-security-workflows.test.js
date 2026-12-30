@@ -131,7 +131,7 @@ test("container base images and Cloudflare deployment tooling are immutably or e
     assert.match(line, /@sha256:[0-9a-f]{64}/, `unpinned Docker base: ${line}`);
   }
   const brokerDocker = read("oauth-broker/Dockerfile");
-  assert.match(brokerDocker.split(/\r?\n/)[0], /node:22\.23\.2-alpine@sha256:[0-9a-f]{64}$/);
+  assert.match(brokerDocker.split(/\r?\n/)[0], /node:22\.24\.0-alpine@sha256:[0-9a-f]{64}$/);
   const deploySh = read("oauth-broker/cloudflare-worker/scripts/deploy.sh");
   const deployPs = read("oauth-broker/cloudflare-worker/scripts/deploy.ps1");
   assert.doesNotMatch(deploySh, /npm install --package-lock-only/);

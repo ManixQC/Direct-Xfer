@@ -127,7 +127,7 @@ RUN go version /out/rclone | tee /out/rclone-go-version.txt \
 # build the signed-release commit directly and copy only the production OCR
 # executable into the final image. Training, graphics, libarchive and libcurl
 # support are intentionally disabled because Direct-Xfer does not use them.
-FROM node:22.23.2-trixie-slim@sha256:7b8a0c89c54499bee567618f96578e1a12a800f062fbdbfd1fb6a443fa6f6284 AS tesseract-builder
+FROM node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS tesseract-builder
 ARG DX_TESSERACT_BUILD_VERSION
 ARG DX_TESSERACT_BUILD_COMMIT
 RUN apt-get update \
@@ -172,7 +172,7 @@ RUN cmake -S /src/tesseract -B /src/tesseract/build -G Ninja \
        "${DX_TESSERACT_BUILD_VERSION}" "${DX_TESSERACT_BUILD_COMMIT}" \
        > /out/tesseract-build-manifest.txt
 
-FROM node:22.23.2-trixie-slim@sha256:7b8a0c89c54499bee567618f96578e1a12a800f062fbdbfd1fb6a443fa6f6284 AS dependencies
+FROM node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS dependencies
 
 WORKDIR /app
 
@@ -181,7 +181,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
-FROM node:22.23.2-trixie-slim@sha256:7b8a0c89c54499bee567618f96578e1a12a800f062fbdbfd1fb6a443fa6f6284
+FROM node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298
 ARG DX_RCLONE_BUILD_VERSION
 ARG DX_RCLONE_GO_BUILD_VERSION
 ARG DX_RCLONE_X_CRYPTO_VERSION
@@ -233,6 +233,8 @@ RUN set -eux; \
 RUN set -eux; \
   test "$(dpkg-query -W -f='${db:Status-Status}' tesseract-ocr 2>/dev/null || true)" != "installed"; \
   test "$(dpkg-query -W -f='${db:Status-Status}' libtesseract5 2>/dev/null || true)" != "installed"; \
+  test "$(dpkg-query -W -f='${db:Status-Status}' perl-modules-5.40 2>/dev/null || true)" != "installed"; \
+  test -z "$(find /usr/share/perl* /usr/lib -path '*/Module/Load.pm' -o -path '*/CPAN/Meta/YAML.pm' 2>/dev/null)"; \
   giflib_version="$(dpkg-query -W -f='${Version}' libgif7)"; \
   dpkg --compare-versions "$giflib_version" ge '5.2.2-1+deb13u1'; \
   mkdir -p /usr/share/doc/direct-xfer; \

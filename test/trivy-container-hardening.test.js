@@ -29,7 +29,7 @@ test(`${releaseVersion} builds Tesseract 5.5.3 from the exact signed-release com
   const commitDefault = dockerfile.indexOf('ARG DX_TESSERACT_BUILD_COMMIT=db0ec62f81b0737fbbe184d8fea40af5738f8eef');
   assert.ok(versionDefault >= 0 && versionDefault < firstFrom, 'Tesseract version ARG default must be global so later stages inherit it');
   assert.ok(commitDefault >= 0 && commitDefault < firstFrom, 'Tesseract commit ARG default must be global so later stages inherit it');
-  assert.match(dockerfile, /FROM node:22\.23\.2-trixie-slim@sha256:[0-9a-f]{64} AS tesseract-builder\nARG DX_TESSERACT_BUILD_VERSION\nARG DX_TESSERACT_BUILD_COMMIT/);
+  assert.match(dockerfile, /FROM node:22\.24\.0-trixie-slim@sha256:[0-9a-f]{64} AS tesseract-builder\nARG DX_TESSERACT_BUILD_VERSION\nARG DX_TESSERACT_BUILD_COMMIT/);
   assert.match(dockerfile, /ARG DX_TESSERACT_BUILD_VERSION=5\.5\.3/);
   assert.match(dockerfile, /ARG DX_TESSERACT_BUILD_COMMIT=db0ec62f81b0737fbbe184d8fea40af5738f8eef/);
   assert.match(dockerfile, /git -C \/src\/tesseract fetch --depth=1 origin/);
@@ -59,6 +59,9 @@ test(`${releaseVersion} final image omits Debian Tesseract binaries and keeps on
   }
   assert.match(runtime, /dpkg-query -W -f='\$\{db:Status-Status\}' tesseract-ocr/);
   assert.match(runtime, /dpkg-query -W -f='\$\{db:Status-Status\}' libtesseract5/);
+  assert.match(runtime, /dpkg-query -W -f='\$\{db:Status-Status\}' perl-modules-5\.40/);
+  assert.match(runtime, /Module\/Load\.pm/);
+  assert.match(runtime, /CPAN\/Meta\/YAML\.pm/);
   assert.match(runtime, /dpkg-query -L tesseract-ocr-eng/);
   assert.match(runtime, /tessdata_dir="\$\(dirname "\$tessdata_eng"\)"/);
   assert.match(runtime, /for lang in eng fra osd spa; do test -s "\$tessdata_dir\/\$lang\.traineddata"/);
@@ -73,6 +76,9 @@ test(`${releaseVersion} final image omits Debian Tesseract binaries and keeps on
 test(`${releaseVersion} OpenVEX is narrow, package-scoped, and removes the old unsound Cairo suppression`, () => {
   assert.equal(openvex['@id'], `https://github.com/ManixQC/Direct-Xfer/security/openvex-${releaseVersion}`);
   const byId = new Map(openvex.statements.map((s) => [s.vulnerability.name || s.vulnerability['@id'], s]));
+  assert.ok(byId.has('CVE-2026-151128'));
+  assert.ok(byId.has('CVE-2026-151129'));
+  assert.ok(byId.has('CVE-2026-148636'));
   assert.ok(byId.has('CVE-2026-8376'));
   assert.ok(byId.has('CVE-2024-45993'));
   assert.ok(byId.has('CVE-2006-5201'));

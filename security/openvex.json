@@ -1,11 +1,50 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/ManixQC/Direct-Xfer/security/openvex-1.72.7",
+  "@id": "https://github.com/ManixQC/Direct-Xfer/security/openvex-1.72.8",
   "author": "Direct-Xfer project",
-  "timestamp": "2026-12-30T01:35:00Z",
-  "version": 11,
+  "timestamp": "2026-12-30T05:58:00Z",
+  "version": 12,
   "tooling": "Direct-Xfer container security review",
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151128"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-151128 affects Perl's Module::Load (Module/Load.pm), shipped in Debian's perl-modules-5.40 package. The Direct-Xfer image installs only perl-base and verifies at build time that perl-modules-5.40 and Module/Load.pm are absent."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-151129 affects Perl's Module::Load (Module/Load.pm), shipped in Debian's perl-modules-5.40 package. The Direct-Xfer image installs only perl-base and verifies at build time that perl-modules-5.40 and Module/Load.pm are absent."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148636"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "CVE-2026-148636 affects Perl's CPAN::Meta::YAML (CPAN/Meta/YAML.pm), shipped in Debian's perl-modules-5.40 package. The Direct-Xfer image installs only perl-base and verifies at build time that perl-modules-5.40 and CPAN/Meta/YAML.pm are absent."
+    },
     {
       "vulnerability": {
         "name": "CVE-2024-45993"
@@ -57,11 +96,11 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
-      "impact_statement": "Direct-Xfer 1.72.7 forces transitive qs to 6.17.2, which contains the arrayLimit/comma parser fix."
+      "impact_statement": "Direct-Xfer 1.72.8 forces transitive qs to 6.17.2, which contains the arrayLimit/comma parser fix."
     },
     {
       "vulnerability": {
@@ -69,11 +108,11 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
-      "impact_statement": "Direct-Xfer 1.72.7 forces transitive qs to 6.17.2, which contains the attacker-controlled isBuffer denial-of-service fix."
+      "impact_statement": "Direct-Xfer 1.72.8 forces transitive qs to 6.17.2, which contains the attacker-controlled isBuffer denial-of-service fix."
     },
     {
       "vulnerability": {
@@ -105,7 +144,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -117,7 +156,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -129,7 +168,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -141,7 +180,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -153,7 +192,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -165,7 +204,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -177,7 +216,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -189,7 +228,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -201,7 +240,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -213,7 +252,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -225,7 +264,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",

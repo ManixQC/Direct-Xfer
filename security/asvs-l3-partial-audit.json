@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-30T01:35:06.475Z",
-  "version": "1.72.7",
-  "sourceTreeSha256": "4acfdda60672ec81417838c79c6f24a283af5aea8ecc3694473aea2ab48a1112",
+  "generatedAt": "2026-12-30T05:58:14.024Z",
+  "version": "1.72.8",
+  "sourceTreeSha256": "42ca844b149aed6bfdf7c3060c2c4f85a8afeda36e633b9c521ab4723326a1b0",
   "filesScanned": 128,
   "scope": [
     "server.js",

@@ -91,7 +91,7 @@ jobs:
               cid="$(printf '%s' "$entry" | cut -f1)"
               csha="$(printf '%s' "$entry" | cut -f2)"
               has_artifact="$(gh api "repos/${DX_REPO}/actions/runs/${cid}/artifacts" \
-                --jq --arg name "$artifact_name" '[.artifacts[] | select(.name == $name and .expired == false)] | length')"
+                | ARTIFACT_NAME="$artifact_name" jq '[.artifacts[] | select(.name == env.ARTIFACT_NAME and .expired == false)] | length')"
               if [ "$has_artifact" -ge 1 ]; then
                 selected_run_id="$cid"
                 selected_run_sha="$csha"

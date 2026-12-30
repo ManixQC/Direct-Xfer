@@ -1,8 +1,8 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/ManixQC/Direct-Xfer/security/openvex-1.72.7",
+  "@id": "https://github.com/ManixQC/Direct-Xfer/security/openvex-1.72.8",
   "author": "Direct-Xfer project",
-  "timestamp": "2026-12-30T04:30:00Z",
+  "timestamp": "2026-12-30T05:58:00Z",
   "version": 12,
   "tooling": "Direct-Xfer container security review",
   "statements": [
@@ -96,11 +96,11 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
-      "impact_statement": "Direct-Xfer 1.72.7 forces transitive qs to 6.17.2, which contains the arrayLimit/comma parser fix."
+      "impact_statement": "Direct-Xfer 1.72.8 forces transitive qs to 6.17.2, which contains the arrayLimit/comma parser fix."
     },
     {
       "vulnerability": {
@@ -108,11 +108,11 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
-      "impact_statement": "Direct-Xfer 1.72.7 forces transitive qs to 6.17.2, which contains the attacker-controlled isBuffer denial-of-service fix."
+      "impact_statement": "Direct-Xfer 1.72.8 forces transitive qs to 6.17.2, which contains the attacker-controlled isBuffer denial-of-service fix."
     },
     {
       "vulnerability": {
@@ -144,7 +144,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -156,7 +156,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -168,7 +168,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -180,7 +180,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -192,7 +192,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -204,7 +204,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -216,7 +216,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -228,7 +228,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -240,7 +240,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -252,7 +252,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",
@@ -264,7 +264,7 @@
       },
       "products": [
         {
-          "@id": "pkg:npm/direct-xfer@1.72.7"
+          "@id": "pkg:npm/direct-xfer@1.72.8"
         }
       ],
       "status": "fixed",

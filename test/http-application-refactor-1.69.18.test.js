@@ -209,7 +209,7 @@ test('public assets keep their public placement, content types and cache policy'
   const h = makeService();
   h.attachPublicAssetRoutes();
   h.attachPublicAssetRoutes();
-  assert.equal(h.app.gets.length, 9, 'registration must be idempotent');
+  assert.equal(h.app.gets.length, 10, 'registration must be idempotent');
   const logo = h.app.gets.find(([route]) => route === '/logo.svg')[1][0];
   let res = response();
   logo({}, res);
@@ -220,6 +220,14 @@ test('public assets keep their public placement, content types and cache policy'
   const pow = h.app.gets.find(([route]) => route === '/dxpow.js')[1][0];
   res = response();
   pow({}, res);
+  assert.equal(res.typeValue, 'text/javascript');
+  assert.equal(res.headers['cache-control'], 'no-cache');
+
+  // The resumable downloader must be public so off-LAN visitors and the PWA
+  // service-worker precache never receive 403 from adminGuard.
+  const resume = h.app.gets.find(([route]) => route === '/download-resume.js')[1][0];
+  res = response();
+  resume({}, res);
   assert.equal(res.typeValue, 'text/javascript');
   assert.equal(res.headers['cache-control'], 'no-cache');
 });

@@ -1,6 +1,6 @@
 'use strict';
 (function () {
-  var BUILD = (window.__DX_PWA_RELEASE && window.__DX_PWA_RELEASE.build) || '2026.10.13-pwa521';
+  var BUILD = (window.__DX_PWA_RELEASE && window.__DX_PWA_RELEASE.build) || '2026.12.30-pwa522';
   var DB_NAME = 'direct-xfer-pwa';
   var HISTORY_STORE = 'history';
   var QUEUE_STORE = 'queue';
@@ -195,7 +195,7 @@
   function init() {
     ensureTimeline(); voiceButton(); ensureWidgetSettings();
     var mo=new MutationObserver(onPanelChange);mo.observe(document.body,{attributes:true,attributeFilter:['data-pwa-active-panel']});
-    var langSelect=document.getElementById('lang-select');if(langSelect)langSelect.addEventListener('change',function(){setTimeout(function(){location.reload();},0);});
+    var langSelect=document.getElementById('lang-select');if(langSelect)langSelect.addEventListener('change',function(){setTimeout(function(){if(window.__dxTransferActive){window.__dxPendingReload=true;return;}location.reload();},0);});
     var privacyToggle=document.getElementById('privacy-names');if(privacyToggle)privacyToggle.addEventListener('change',function(){
       // Remove already-rendered names immediately; the asynchronous refresh then
       // rebuilds the feed using the new privacy state.

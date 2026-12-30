@@ -112,7 +112,8 @@ test('remote validators include modification time before enabling If-Range ETags
   assert.match(storage, /modTime:row\.ModTime/);
   assert.match(webTools, /if \(!identity \|\| !modTime\) return null/);
   assert.match(downloadService, /Last-Modified/);
-  assert.match(webTools, /ifRange && \(!etagValue \|\| ifRange !== etagValue\) \? null/);
+  assert.match(webTools, /matchesEtag \|\| matchesDate/);
+  assert.match(webTools, /const header = !ifRangeMatched \? null : req\.headers\.range/);
   assert.match(downloadService, /webStorageStat\(s, relative, \{ fresh:!!req\.headers\['if-range'\] \}\)/);
 });
 
@@ -256,7 +257,7 @@ test('PWA host-share library renders web-storage links as cloud shares with norm
   assert.match(pwaApp, /s\.type === 'file' \|\| s\.type === 'folder' \|\| s\.type === 'web-storage'/);
   assert.match(pwaApp, /'web-storage':'shareStatsWebStorage'/);
   assert.match(pwaApp, /shareStatsWebStorage:'Stockage web'/);
-  assert.match(pwaApp, /2026\.10\.13-pwa521/);
+  assert.match(pwaApp, /2026\.12\.30-pwa522/);
 });
 
 test('share config import accepts web-storage only when the frozen route still matches a configured connector', () => {

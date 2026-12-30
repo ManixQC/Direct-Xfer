@@ -1,0 +1,148 @@
+name: Publish Docker Image to Docker Hub
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Target container platforms"
+        required: true
+        type: choice
+        default: "linux/amd64"
+        options:
+          - "linux/amd64"
+          - "linux/amd64,linux/arm64"
+      push_latest:
+        description: "Also update the :latest tag on Docker Hub"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-docker-hub:
+    name: Build and push Docker Hub image
+    if: ${{ github.repository == 'ManixQC/Direct-Xfer' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify Docker Hub secrets and compute image metadata
+        id: meta
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          DX_PLATFORMS: ${{ inputs.platforms || 'linux/amd64' }}
+          DX_PUSH_LATEST: ${{ github.event_name != 'workflow_dispatch' || inputs.push_latest }}
+          DX_SOURCE_URL: https://github.com/ManixQC/Direct-Xfer
+          DX_REVISION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "::error::Missing DOCKERHUB_USERNAME or DOCKERHUB_TOKEN repository secrets. Configure both under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          version="$(node -p "require('./package.json').version")"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid package.json version: $version"
+            exit 1
+          fi
+
+          case "$DX_PLATFORMS" in
+            "linux/amd64"|"linux/amd64,linux/arm64") ;;
+            *)
+              echo "::error::Unsupported platforms value: $DX_PLATFORMS"
+              exit 1
+              ;;
+          esac
+
+          repo_owner="$(printf '%s' "$DOCKERHUB_USERNAME" | tr '[:upper:]' '[:lower:]')"
+          if ! [[ "$repo_owner" =~ ^[a-z0-9][a-z0-9_-]{1,38}$ ]]; then
+            echo "::error::Invalid DOCKERHUB_USERNAME format."
+            exit 1
+          fi
+          image_repo="${repo_owner}/direct-xfer"
+          created="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+
+          {
+            echo "version=$version"
+            echo "image_repo=$image_repo"
+            echo "platforms=$DX_PLATFORMS"
+            echo "tags<<EOF"
+            echo "${image_repo}:${version}"
+            if [ "$DX_PUSH_LATEST" = "true" ]; then
+              echo "${image_repo}:latest"
+            fi
+            echo "EOF"
+            echo "labels<<EOF"
+            echo "org.opencontainers.image.title=Direct-Xfer"
+            echo "org.opencontainers.image.description=Direct-Xfer direct HTTP file sharing"
+            echo "org.opencontainers.image.url=${DX_SOURCE_URL}"
+            echo "org.opencontainers.image.source=${DX_SOURCE_URL}"
+            echo "org.opencontainers.image.version=${version}"
+            echo "org.opencontainers.image.revision=${DX_REVISION}"
+            echo "org.opencontainers.image.created=${created}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU for multi-arch build
+        if: contains(steps.meta.outputs.platforms, 'arm64')
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Direct-Xfer image to Docker Hub
+        id: build_push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: ${{ steps.meta.outputs.platforms }}
+          push: true
+          pull: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Write publish summary
+        shell: bash
+        env:
+          DX_IMAGE_REPO: ${{ steps.meta.outputs.image_repo }}
+          DX_VERSION: ${{ steps.meta.outputs.version }}
+          DX_PLATFORMS: ${{ steps.meta.outputs.platforms }}
+          DX_DIGEST: ${{ steps.build_push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Docker Hub Publish"
+            echo ""
+            echo "- **Repository:** \`${DX_IMAGE_REPO}\`"
+            echo "- **Version:** \`${DX_VERSION}\`"
+            echo "- **Platforms:** \`${DX_PLATFORMS}\`"
+            echo "- **Digest:** \`${DX_DIGEST}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -7,7 +7,10 @@
   var cfg = window.DX_COLLAB || {};
   var token = cfg.token || '';
   var S = cfg.strings || {};
-  var CHUNK_SIZE = 8 * 1024 * 1024;
+  var MAX_CHUNK_SIZE = 8 * 1024 * 1024;
+  var MIN_CHUNK_SIZE = 256 * 1024;
+  var MAX_RETRIES = 10;
+  var CHUNK_TIMEOUT_MS = 180000;
   var POLL_MS = 5000;
 
   var listEl = document.getElementById('cl-list');
@@ -208,22 +211,87 @@
     return { row: row, fill: fill, status: status, speed: speed };
   }
 
+  function parseRetryAfterMs(headerVal, bodyRetryAfter) {
+    var sec = Number(bodyRetryAfter);
+    if (isFinite(sec) && sec > 0) return Math.min(60000, Math.max(500, Math.round(sec * 1000)));
+    if (!headerVal) return 0;
+    var trimmed = String(headerVal).trim();
+    if (/^\d+$/.test(trimmed)) return Math.min(60000, Math.max(500, parseInt(trimmed, 10) * 1000));
+    var dt = Date.parse(trimmed);
+    if (isFinite(dt)) return Math.min(60000, Math.max(500, dt - Date.now()));
+    return 0;
+  }
+  function backoffDelayMs(attemptNum, retryAfterMs) {
+    var base = Math.min(30000, 800 * Math.pow(1.7, Math.max(0, attemptNum)));
+    var jittered = Math.round(base * (0.8 + Math.random() * 0.4));
+    return Math.min(60000, Math.max(jittered, retryAfterMs || 0));
+  }
+  function waitOnline(maxWaitMs) {
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('online', finish);
+        resolve();
+      }
+      var timer = setTimeout(finish, maxWaitMs || 60000);
+      if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', finish);
+    });
+  }
+  function isRetryableStatus(status) {
+    return status === 408 || status === 425 || status === 429 || (status >= 500 && status <= 599);
+  }
+  function isFatalCode(code, status) {
+    if (code === 'ext-blocked' || code === 'ext-not-allowed' || code === 'file-too-large' ||
+      code === 'too-large' || code === 'quota-full' || code === 'storage-cap' || code === 'max-files' ||
+      code === 'infected' || code === 'content-blocked' || code === 'sender-required' ||
+      code === 'hash-mismatch' || code === 'hash-failed' || code === 'duplicate' ||
+      code === 'access-denied' || code === 'upload-id-conflict' || code === 'security-link-suspended' ||
+      code === 'l3-independent-auth-required' || code === 'revoked' || code === 'locked' || code === 'stopped') {
+      return true;
+    }
+    return status === 401 || status === 403;
+  }
+  function fetchUploadStatus(id) {
+    return fetch('/c/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), {
+      credentials: 'same-origin', cache: 'no-store',
+    }).then(function (r) {
+      if (!r.ok) return { ok: false, offset: null, complete: false, finalizing: false, failed: false, error: '' };
+      return r.json().then(function (j) {
+        return {
+          ok: true,
+          offset: Math.max(0, Number(j && j.offset) || 0),
+          complete: !!(j && j.complete),
+          finalizing: !!(j && j.finalizing),
+          failed: !!(j && j.failed),
+          error: (j && j.error) || '',
+        };
+      });
+    }).catch(function () { return { ok: false, offset: null, complete: false, finalizing: false, failed: false, error: '' }; });
+  }
+
   // Uploads one file as a sequence of chunks; resumes from the server's offset on
-  // a 409, retries a few times on a network drop. Resolves true on success.
+  // a 409, shrinks chunks on proxy 413, and retries transient/429/5xx errors with
+  // backoff. Resolves true on success.
   function uploadOne(item) {
     var file = item.file, relPath = item.relPath, size = file.size;
     var id = genId();
     var ui = addRow(relPath, size);
     var retries = 0;
+    var chunkSize = MAX_CHUNK_SIZE;
 
     function attempt(offset) {
       return new Promise(function (resolve) {
-        var end = Math.min(size, offset + CHUNK_SIZE);
+        var end = Math.min(size, offset + chunkSize);
         var start = Date.now();
         var xhr = new XMLHttpRequest();
         var qs = '?path=' + encodeURIComponent(relPath) + '&id=' + encodeURIComponent(id) +
           '&size=' + size + '&offset=' + offset;
         xhr.open('POST', '/c/' + encodeURIComponent(token) + '/upload' + qs);
+        xhr.timeout = CHUNK_TIMEOUT_MS;
         xhr.upload.onprogress = function (e) {
           if (!e.lengthComputable) return;
           var sent = offset + e.loaded;
@@ -237,31 +305,122 @@
           }
         };
         xhr.onload = function () {
-          if (xhr.status >= 200 && xhr.status < 300) return resolve({ done: true });
-          var off = null, code = '';
-          try { var j = JSON.parse(xhr.responseText) || {}; code = j.error || ''; if (j.offset != null) off = j.offset; } catch (_) {}
-          if (xhr.status === 409) {
-            if (off != null && off > offset) return resolve({ next: off });
-            return resolve({ retry: true, offset: off });
+          if (xhr.status >= 200 && xhr.status < 300) {
+            if (xhr.status === 202) {
+              var pendingBody = null; try { pendingBody = JSON.parse(xhr.responseText); } catch (_) {}
+              if (pendingBody && (pendingBody.pending || pendingBody.finalizing)) return resolve({ pending: true });
+            }
+            return resolve({ done: true });
           }
-          return resolve({ fatal: true, code: code });
+          var off = null, code = '', bodyRetryAfter = null;
+          try {
+            var j = JSON.parse(xhr.responseText) || {};
+            code = j.error || '';
+            if (j.offset != null) off = Number(j.offset);
+            if (j.retryAfter != null) bodyRetryAfter = j.retryAfter;
+          } catch (_) {}
+          var retryAfterMs = parseRetryAfterMs(xhr.getResponseHeader && xhr.getResponseHeader('Retry-After'), bodyRetryAfter);
+          if (xhr.status === 409) {
+            if (isFatalCode(code, 409)) return resolve({ fatal: true, code: code });
+            if (off != null && off > offset) return resolve({ next: off });
+            return resolve({ retry: true, offset: off, retryAfterMs: retryAfterMs });
+          }
+          if (xhr.status === 413) {
+            if (code === 'file-too-large' || code === 'too-large') return resolve({ fatal: true, code: code });
+            if (chunkSize > MIN_CHUNK_SIZE) return resolve({ retry: true, offset: null, shrink: true, retryAfterMs: retryAfterMs });
+            return resolve({ fatal: true, code: code || 'payload-too-large' });
+          }
+          if (isFatalCode(code, xhr.status)) return resolve({ fatal: true, code: code || ('http-' + xhr.status) });
+          if (isRetryableStatus(xhr.status)) {
+            return resolve({ retry: true, offset: null, shrink: xhr.status >= 500, retryAfterMs: retryAfterMs });
+          }
+          return resolve({ fatal: true, code: code || ('http-' + xhr.status) });
         };
-        xhr.onerror = function () { resolve({ retry: true, offset: null }); };
+        xhr.onerror = function () { resolve({ retry: true, offset: null, shrink: false }); };
+        xhr.ontimeout = function () { resolve({ retry: true, offset: null, shrink: true }); };
         xhr.send(file.slice(offset, end));
       });
     }
 
+    function markDone() {
+      ui.fill.style.width = '100%';
+      ui.status.textContent = S.uploaded || 'Uploaded';
+      ui.status.className = 'upstatus ok';
+      return true;
+    }
+
+    function pollFinalization() {
+      ui.fill.style.width = '100%';
+      ui.speed.textContent = '';
+      ui.status.textContent = S.finalizing || 'Finalizing…';
+      var startedAt = Date.now(), missCount = 0;
+      function tick() {
+        return new Promise(function (res) { setTimeout(res, 2000); }).then(function () {
+          return fetchUploadStatus(id).then(function (st) {
+            if (!st.ok) {
+              missCount++;
+              if (missCount > 30 || Date.now() - startedAt > 30 * 60 * 1000) {
+                ui.status.textContent = S.uploadFail || 'Upload failed';
+                ui.status.className = 'upstatus err';
+                return false;
+              }
+              return tick();
+            }
+            missCount = 0;
+            if (st.complete) return markDone();
+            if (st.finalizing) {
+              if (Date.now() - startedAt > 30 * 60 * 1000) {
+                ui.status.textContent = S.uploadFail || 'Upload failed';
+                ui.status.className = 'upstatus err';
+                return false;
+              }
+              return tick();
+            }
+            if (st.failed) {
+              ui.status.textContent = (S.uploadFail || 'Upload failed') + (st.error ? ' (' + st.error + ')' : '');
+              ui.status.className = 'upstatus err';
+              return false;
+            }
+            return step(Math.min(st.offset || 0, size));
+          });
+        });
+      }
+      return tick();
+    }
+
     function step(offset) {
       return attempt(offset).then(function (r) {
-        if (r.done) { ui.fill.style.width = '100%'; ui.status.textContent = S.uploaded || 'Uploaded'; ui.status.className = 'upstatus ok'; return true; }
-        if (r.next != null) return step(r.next);
+        if (r.pending) return pollFinalization();
+        if (r.done) return markDone();
+        if (r.next != null) {
+          retries = 0; // progress made → reset consecutive-failure counter
+          return step(Math.min(r.next, size));
+        }
         if (r.retry) {
-          if (retries++ > 8) { ui.status.textContent = S.uploadFail || 'Upload failed'; ui.status.className = 'upstatus err'; return false; }
-          // Re-sync the offset from the server, then continue.
-          return fetch('/c/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), { credentials: 'same-origin' })
-            .then(function (r2) { return r2.ok ? r2.json() : { offset: offset }; })
-            .then(function (j) { return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return step(j.offset || 0); }); })
-            .catch(function () { ui.status.textContent = S.uploadFail || 'Upload failed'; ui.status.className = 'upstatus err'; return false; });
+          if (r.shrink && chunkSize > MIN_CHUNK_SIZE) {
+            chunkSize = Math.max(MIN_CHUNK_SIZE, Math.floor(chunkSize / 2));
+          }
+          if (++retries > MAX_RETRIES) {
+            ui.status.textContent = S.uploadFail || 'Upload failed';
+            ui.status.className = 'upstatus err';
+            return false;
+          }
+          var waitMs = backoffDelayMs(retries - 1, r.retryAfterMs);
+          ui.speed.textContent = '';
+          ui.status.textContent = S.resuming || 'Resuming…';
+          return waitOnline(60000)
+            .then(function () { return new Promise(function (res) { setTimeout(res, waitMs); }); })
+            .then(function () {
+              if (r.offset != null && r.offset < size) {
+                return { ok: true, offset: Math.max(0, r.offset), complete: false };
+              }
+              return fetchUploadStatus(id);
+            })
+            .then(function (st) {
+              if (st.ok && st.complete) return markDone();
+              var nextOff = st.ok && st.offset != null ? Math.max(0, Math.min(st.offset, size)) : offset;
+              return step(nextOff);
+            });
         }
         ui.status.textContent = (S.uploadFail || 'Upload failed') + (r.code ? ' (' + r.code + ')' : '');
         ui.status.className = 'upstatus err';
@@ -284,8 +443,8 @@
     uploadOne(item).then(function () { runQueue(); });
   }
 
-  function addFiles(fileList, withPaths) {
-    var arr = Array.prototype.slice.call(fileList || []);
+  function addEntries(entries) {
+    var arr = Array.prototype.slice.call(entries || []);
     // Cap the number of files accepted in one deposit (a single drop or
     // picker selection). The server's maxFiles / quota remain the hard limits.
     var perUpload = Math.max(0, Number(cfg.maxFilesPerUpload) || 0);
@@ -294,12 +453,43 @@
       try { window.alert((S.perUploadLimit || 'Max {v} files per upload').replace('{v}', perUpload)); } catch (_) {}
     }
     var base = curSub;
-    arr.forEach(function (f) {
-      var localRel = withPaths && f.webkitRelativePath ? f.webkitRelativePath : f.name;
+    arr.forEach(function (entry) {
+      var localRel = entry.relPath || (entry.file && entry.file.name) || 'file';
       var rel = base ? base + '/' + localRel : localRel;
-      queue.push({ file: f, relPath: rel });
+      queue.push({ file: entry.file, relPath: rel });
     });
     if (arr.length && !uploading) runQueue();
+  }
+
+  function addFiles(fileList, withPaths) {
+    var arr = Array.prototype.slice.call(fileList || []);
+    addEntries(arr.map(function (f) {
+      return { file: f, relPath: withPaths && f.webkitRelativePath ? f.webkitRelativePath : f.name };
+    }));
+  }
+
+  function walkEntry(entry, prefix, out) {
+    return new Promise(function (resolve) {
+      if (!entry) return resolve();
+      if (entry.isFile) {
+        entry.file(function (f) { out.push({ file: f, relPath: prefix + f.name }); resolve(); }, function () { resolve(); });
+      } else if (entry.isDirectory) {
+        var reader = entry.createReader();
+        var all = [];
+        (function read() {
+          reader.readEntries(function (batch) {
+            if (!batch.length) {
+              Promise.all(all.map(function (e) { return walkEntry(e, prefix + entry.name + '/', out); })).then(function () { resolve(); });
+            } else {
+              all = all.concat(Array.prototype.slice.call(batch));
+              read();
+            }
+          }, function () { resolve(); });
+        })();
+      } else {
+        resolve();
+      }
+    });
   }
 
   // --- wire up ---
@@ -316,7 +506,23 @@
       drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('drag'); });
     });
     drop.addEventListener('drop', function (e) {
-      if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files, false);
+      var dt = e.dataTransfer;
+      if (!dt) return;
+      var hasEntries = dt.items && dt.items.length && typeof dt.items[0].webkitGetAsEntry === 'function';
+      if (hasEntries) {
+        var roots = [];
+        for (var i = 0; i < dt.items.length; i++) {
+          var en = dt.items[i].webkitGetAsEntry && dt.items[i].webkitGetAsEntry();
+          if (en) roots.push(en);
+        }
+        var out = [];
+        Promise.all(roots.map(function (r) { return walkEntry(r, '', out); })).then(function () {
+          if (out.length) addEntries(out);
+          else if (dt.files && dt.files.length) addFiles(dt.files, false);
+        });
+      } else if (dt.files && dt.files.length) {
+        addFiles(dt.files, false);
+      }
     });
   }
   if (refreshBtn) refreshBtn.addEventListener('click', function () { loadList(); });

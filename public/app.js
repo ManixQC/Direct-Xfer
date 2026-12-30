@@ -9417,6 +9417,7 @@ function onUserActivity() {
 async function idleLockNow() {
   state.idleTimer = null;
   if (!isLoggedIn()) return;
+  if (state.encUploadActive) { resetIdleTimer(); return; }
   try { await api('POST', '/api/logout'); } catch (_) {}
   state.csrf = null; state.username = null; state.role = null;
   showLogin();
@@ -17782,6 +17783,77 @@ setTimeout(loadMeta, 12000); // re-check so a freshly-started server surfaces an
     if (!$('enc-label').value && $('enc-file').files[0]) $('enc-label').value = $('enc-file').files[0].name;
   });
 
+  async function uploadEncShareChunked(blob, baseQs) {
+    var bytes = new Uint8Array(12);
+    crypto.getRandomValues(bytes);
+    var uploadId = Array.from(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    var total = blob.size;
+    var chunkSize = 8 * 1024 * 1024;
+    var minChunk = 256 * 1024;
+    var offset = 0, failures = 0;
+
+    async function fetchEncOffset() {
+      try {
+        var r = await fetch('/api/enc-share/status?id=' + encodeURIComponent(uploadId), { credentials: 'same-origin', cache: 'no-store' });
+        if (!r.ok) return null;
+        var d = await r.json();
+        return Math.max(0, Math.min(total, Number(d && d.offset) || 0));
+      } catch (_) { return null; }
+    }
+
+    while (offset < total || total === 0) {
+      resetIdleTimer();
+      var end = Math.min(total, offset + chunkSize);
+      var url = '/api/enc-share' + baseQs + '&id=' + encodeURIComponent(uploadId) + '&offset=' + offset + '&size=' + total;
+      var headers = { 'Content-Type': 'application/octet-stream' };
+      if (state.csrf) headers['X-CSRF-Token'] = state.csrf;
+      var res;
+      try {
+        res = await fetch(url, { method: 'POST', credentials: 'same-origin', headers: headers, body: blob.slice(offset, end) });
+      } catch (_) {
+        if (++failures > 10) throw new Error('network');
+        await new Promise(function (r) { setTimeout(r, Math.min(30000, 800 * Math.pow(1.6, failures - 1))); });
+        var synced = await fetchEncOffset();
+        if (synced != null) offset = synced;
+        continue;
+      }
+      if (res.status === 401) { showLogin(); throw new Error('auth'); }
+      if (res.ok) {
+        $('enc-prog').value = 1;
+        return await res.json();
+      }
+      var data = {};
+      try { data = await res.json(); } catch (_) {}
+      if (res.status === 409 && data && data.offset != null) {
+        var nextOff = Math.max(0, Math.min(total, Number(data.offset)));
+        if (nextOff > offset) {
+          offset = nextOff;
+          failures = 0;
+          $('enc-prog').value = total > 0 ? Math.min(1, offset / total) : 1;
+          continue;
+        }
+        offset = nextOff;
+        if (++failures > 10) throw new Error('http');
+        await new Promise(function (r) { setTimeout(r, Math.min(10000, 800 * failures)); });
+        continue;
+      }
+      if (res.status === 413 && data.error !== 'too-large' && chunkSize > minChunk) {
+        chunkSize = Math.max(minChunk, Math.floor(chunkSize / 2));
+        continue;
+      }
+      if ((res.status === 429 || res.status >= 500) && ++failures <= 10) {
+        var ra = parseInt(res.headers.get('Retry-After') || '0', 10);
+        var wait = Math.min(60000, Math.max(ra > 0 ? ra * 1000 : 0, 800 * Math.pow(1.6, failures - 1)));
+        await new Promise(function (r) { setTimeout(r, wait); });
+        var synced2 = await fetchEncOffset();
+        if (synced2 != null) offset = synced2;
+        continue;
+      }
+      throw new Error('http');
+    }
+    throw new Error('http');
+  }
+
   if ($('enc-form')) $('enc-form').addEventListener('submit', function (e) {
     e.preventDefault();
     $('enc-error').classList.add('hidden');
@@ -17797,6 +17869,14 @@ setTimeout(loadMeta, 12000); // re-check so a freshly-started server surfaces an
 
     var submit = $('enc-submit');
     submit.disabled = true;
+    state.encUploadActive = true;
+    var warnLeave = function (ev) { ev.preventDefault(); ev.returnValue = ''; };
+    window.addEventListener('beforeunload', warnLeave);
+    var cleanupGuard = function () {
+      state.encUploadActive = false;
+      window.removeEventListener('beforeunload', warnLeave);
+      resetIdleTimer();
+    };
     $('enc-progwrap').classList.remove('hidden');
     $('enc-progtext').textContent = t('enc.encrypting');
     $('enc-prog').value = 0;
@@ -17808,25 +17888,19 @@ setTimeout(loadMeta, 12000); // re-check so a freshly-started server surfaces an
     keyPromise.then(function (key) {
       return C.encryptFile(file, mode, {
         key: key, salt: salt,
-        onProgress: function (f) { $('enc-prog').value = Math.max(0, Math.min(1, f)); },
+        onProgress: function (f) { resetIdleTimer(); $('enc-prog').value = Math.max(0, Math.min(1, f)); },
       });
     }).then(function (blob) {
       $('enc-progtext').textContent = t('enc.uploading');
+      $('enc-prog').value = 0;
       var qs = '?mode=' + mode +
         '&label=' + encodeURIComponent(label) +
         '&expiresInSeconds=' + expiry +
         '&startsAt=' + startsAt +
         '&maxDownloads=' + maxdl;
-      var headers = { 'Content-Type': 'application/octet-stream' };
-      if (state.csrf) headers['X-CSRF-Token'] = state.csrf;
-      return fetch('/api/enc-share' + qs, {
-        method: 'POST', credentials: 'same-origin', headers: headers, body: blob,
-      });
-    }).then(function (res) {
-      if (res.status === 401) { showLogin(); throw new Error('auth'); }
-      if (!res.ok) throw new Error('http');
-      return res.json();
+      return uploadEncShareChunked(blob, qs);
     }).then(function (data) {
+      cleanupGuard();
       var url = data.share.url;
       var full = (mode === 'key') ? withKey(url, rawKey) : url;
       submit.disabled = false;
@@ -17835,6 +17909,7 @@ setTimeout(loadMeta, 12000); // re-check so a freshly-started server surfaces an
       refreshShares();
       showEncLink(label, full, mode === 'key' ? t('enc.noteKey') : t('enc.notePass'));
     }).catch(function () {
+      cleanupGuard();
       submit.disabled = false;
       $('enc-progwrap').classList.add('hidden');
       encError(t('enc.createFail'));

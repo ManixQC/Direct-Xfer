@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-10-13T14:25:01.594Z",
-  "version": "1.72.6",
+  "generatedAt": "2026-12-30T01:34:12.848Z",
+  "version": "1.72.7",
   "categories": {
     "crypto": [
       {
@@ -290,57 +290,72 @@
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 641,
+        "line": 605,
+        "text": "const etag = `\"dx-rcv-${crypto.createHash('sha1').update(`${st.size}:${Math.floor(st.mtimeMs)}:${st.ino || 0}`).digest('hex').slice(0, 20)}\"`;"
+      },
+      {
+        "file": "lib/server/admin-share-routes.js",
+        "line": 658,
+        "text": "transferId = 'adm-' + crypto.randomBytes(6).toString('hex');"
+      },
+      {
+        "file": "lib/server/admin-share-routes.js",
+        "line": 707,
         "text": "id: crypto.randomBytes(8).toString('hex'), deletedAt: now,"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 660,
+        "line": 726,
         "text": "rec.id = crypto.randomBytes(8).toString('hex');"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 852,
+        "line": 918,
         "text": "if(optionError&&['auth-busy','password-too-long','scrypt-failed'].includes(optionError))return sendPasswordWorkError(res,optionError);"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 907,
+        "line": 973,
         "text": "// makeSharePassword() returns a fixed-shape { pwHash } object (a scrypt hash"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 1206,
+        "line": 1272,
         "text": "clone.relDir = base + '-' + crypto.randomBytes(3).toString('hex');"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 1225,
+        "line": 1291,
         "text": "do { clone.id = crypto.randomBytes(8).toString('hex'); } while (getById(clone.id));"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 1347,
+        "line": 1413,
         "text": "const comment = { id: crypto.randomBytes(8).toString('hex'), at: Date.now(), actor: (acc && acc.username) || req.session.username || 'admin', text };"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 1384,
+        "line": 1450,
         "text": "appendReceptionThreadMessage(sh, { id: crypto.randomBytes(8).toString('hex'), at: Date.now(), from: 'owner', name: null, text });"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 2207,
+        "line": 2273,
         "text": "const relDir = base + '-' + crypto.randomBytes(3).toString('hex'); // unique per link"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 2256,
+        "line": 2405,
+        "text": "const dest = path.join(ENC_DIR, crypto.randomBytes(12).toString('hex') + '.dxe');"
+      },
+      {
+        "file": "lib/server/admin-share-routes.js",
+        "line": 2440,
         "text": "const id = crypto.randomBytes(12).toString('hex');"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 2303,
+        "line": 2494,
         "text": "const token = crypto.randomBytes(18).toString('base64url');"
       },
       {
@@ -500,7 +515,7 @@
       },
       {
         "file": "lib/server/dlp-service.js",
-        "line": 219,
+        "line": 238,
         "text": "const id = Date.now().toString(36) + '-' + crypto.randomBytes(6).toString('hex');"
       },
       {
@@ -515,17 +530,17 @@
       },
       {
         "file": "lib/server/http-application.js",
-        "line": 68,
+        "line": 69,
         "text": "if (!crypto || typeof crypto.randomBytes !== 'function') {"
       },
       {
         "file": "lib/server/http-application.js",
-        "line": 69,
+        "line": 70,
         "text": "throw new TypeError('createHttpApplication requires crypto.randomBytes');"
       },
       {
         "file": "lib/server/http-application.js",
-        "line": 312,
+        "line": 313,
         "text": "const cspNonce = crypto.randomBytes(18).toString('base64');"
       },
       {
@@ -545,27 +560,27 @@
       },
       {
         "file": "lib/server/native-x509-compat.js",
-        "line": 70,
+        "line": 94,
         "text": "function subKeyId(publicKey){const spki=(publicKey.type==='public'?publicKey:crypto.createPublicKey(publicKey)).export({type:'spki',format:'der'});const elements=derChildren(spki,read(spki,0));const bits=spki.subarray(elements[1].start+1,el"
       },
       {
         "file": "lib/server/native-x509-compat.js",
-        "line": 116,
+        "line": 140,
         "text": "const p=k.type==='public'?k:crypto.createPublicKey(k);const pub=p.export({format:'jwk'});"
       },
       {
         "file": "lib/server/native-x509-compat.js",
-        "line": 120,
+        "line": 144,
         "text": "function fromPem(input){return rsaWrap(crypto.createPrivateKey(input));}"
       },
       {
         "file": "lib/server/native-x509-compat.js",
-        "line": 121,
+        "line": 145,
         "text": "function publicFromPem(input){return rsaWrap(crypto.createPublicKey(input));}"
       },
       {
         "file": "lib/server/native-x509-compat.js",
-        "line": 160,
+        "line": 184,
         "text": "const pk=this.publicKey.key||this.publicKey;const spki=(pk.type==='public'?pk:crypto.createPublicKey(pk)).export({format:'der',type:'spki'});"
       },
       {
@@ -730,7 +745,7 @@
       },
       {
         "file": "lib/server/public-abuse-service.js",
-        "line": 264,
+        "line": 282,
         "text": "powSecret = crypto.randomBytes(32);"
       },
       {
@@ -760,37 +775,37 @@
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 694,
+        "line": 720,
         "text": "return crypto.createHash('sha256').update(String(secret || '')).digest('hex');"
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 766,
+        "line": 792,
         "text": "const fname = crypto.randomBytes(12).toString('hex') + '.' + ext;"
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 989,
+        "line": 1016,
         "text": "const h = crypto.createHash('sha256');"
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 1350,
+        "line": 1429,
         "text": "// Compatibility facade; modern scrypt hashes need no in-place upgrade."
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 1359,
+        "line": 1438,
         "text": "if (!res.headersSent) return sendPasswordWorkHtml(req, res, 'scrypt-failed');"
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 1409,
+        "line": 1488,
         "text": "const id = crypto.randomBytes(12).toString('hex');"
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 1451,
+        "line": 1530,
         "text": "s.visitorFeedback.unshift({ id: crypto.randomBytes(8).toString('hex'), at: Date.now(), ip, country: geo.country || null, flag: geo.flag || '🌐', name: name || null, body, read: false });"
       },
       {
@@ -830,82 +845,87 @@
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 492,
+        "line": 320,
+        "text": "const hash = cryptoImpl.createHash('sha256');"
+      },
+      {
+        "file": "lib/server/pwa-routes.js",
+        "line": 504,
         "text": "const challenge = crypto.randomBytes(32);"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 493,
+        "line": 505,
         "text": "const token = crypto.randomBytes(18).toString('base64url');"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 558,
+        "line": 570,
         "text": "if (parsed.rpIdHash.toString('hex') !== crypto.createHash('sha256').update(rp.id).digest('hex')) throw new Error('rpid');"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 561,
+        "line": 573,
         "text": "const clientDataHash = crypto.createHash('sha256').update(fromB64u(resp.clientDataJSON)).digest();"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 605,
+        "line": 617,
         "text": "const challenge = crypto.randomBytes(32);"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 606,
+        "line": 618,
         "text": "const token = crypto.randomBytes(18).toString('base64url');"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 661,
+        "line": 673,
         "text": "if (parsed.rpIdHash.toString('hex') !== crypto.createHash('sha256').update(rp.id).digest('hex')) throw new Error('rpid');"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 666,
+        "line": 678,
         "text": "const clientDataHash = crypto.createHash('sha256').update(fromB64u(resp.clientDataJSON)).digest();"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1008,
+        "line": 1020,
         "text": "relDir: dirBase + '-' + crypto.randomBytes(3).toString('hex'), // unique folder (no collisions)"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1332,
+        "line": 1344,
         "text": "const secret = crypto.randomBytes(32).toString('base64url');"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1334,
+        "line": 1346,
         "text": "id: crypto.randomBytes(8).toString('hex'), tokenHash: albumInviteHash(secret), role,"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1477,
+        "line": 1489,
         "text": "const fname = crypto.randomBytes(12).toString('hex') + '.' + ext; const dest = path.join(FULL_IMAGES_DIR, fname);"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1539,
+        "line": 1551,
         "text": "const fname = crypto.randomBytes(12).toString('hex') + '.' + ext;"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1834,
+        "line": 1846,
         "text": "clone.relDir=base+'-'+crypto.randomBytes(3).toString('hex'); clone.bytesReceived=0;"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 2022,
+        "line": 2034,
         "text": "appendReceptionThreadMessage(s, { id: crypto.randomBytes(8).toString('hex'), at: Date.now(), from: 'owner', name: null, text });"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 2201,
+        "line": 2213,
         "text": "const ticket = crypto.randomBytes(36).toString('base64url');"
       },
       {
@@ -915,17 +935,22 @@
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 798,
+        "line": 845,
+        "text": "stagedPart = path.join(dir, '.dxstage-' + crypto.randomBytes(8).toString('hex'));"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 880,
         "text": "replacedBackup = target + '.dxreplace-' + crypto.randomBytes(5).toString('hex');"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 989,
+        "line": 1113,
         "text": "target = path.join(pendingReal, 'tmp-' + crypto.randomBytes(8).toString('hex'));"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1190,
+        "line": 1335,
         "text": "appendReceptionThreadMessage(s, { id: crypto.randomBytes(8).toString('hex'), at: Date.now(), from: 'visitor', name: name || null, text, ip, country: geo.country || null, flag: geo.flag || '🌐', read: false });"
       },
       {
@@ -1115,32 +1140,37 @@
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 678,
+        "line": 691,
         "text": "const staged = path.join(PENDING_DIR, `.staged-${String(purpose || 'remove').replace(/[^a-z0-9_-]/gi,'').slice(0,24)}-${String(id || '').replace(/[^a-z0-9]/gi,'').slice(0,24)}-${crypto.randomBytes(4).toString('hex')}`);"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 729,
+        "line": 738,
+        "text": "stagedPath = path.join(pendingReal, '.dxstage-' + crypto.randomBytes(8).toString('hex'));"
+      },
+      {
+        "file": "lib/server/upload-reception-service.js",
+        "line": 769,
         "text": "const id = crypto.randomBytes(9).toString('hex');"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 944,
+        "line": 1007,
         "text": "const dest = path.join(QUARANTINE_DIR, crypto.randomBytes(8).toString('hex') + '-' + safeUploadName(name));"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 965,
+        "line": 1028,
         "text": "const dest = path.join(QUARANTINE_DIR, crypto.randomBytes(8).toString('hex') + '-unscanned-' + safeUploadName(name));"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 978,
+        "line": 1041,
         "text": "return crypto.createHash('sha256').update(String(s.id)).update('\\0').update(id).digest('hex');"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 1146,
+        "line": 1215,
         "text": "const digest = crypto.createHash('sha256').update(nonce + ':' + i).digest('hex').slice(0, 16);"
       },
       {
@@ -1220,7 +1250,17 @@
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 241,
+        "line": 178,
+        "text": "? `${stem}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}${ext}`"
+      },
+      {
+        "file": "lib/web-storage-writable.js",
+        "line": 179,
+        "text": ": `${dir}/${stem}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}${ext}`;"
+      },
+      {
+        "file": "lib/web-storage-writable.js",
+        "line": 381,
         "text": "const part = id ? d.partPath(s, id) : path.join(d.PARTS_DIR, `web-${s.id}-${crypto.randomBytes(10).toString('hex')}.part`);"
       },
       {
@@ -2009,12 +2049,12 @@
       },
       {
         "file": "lib/server/http-application.js",
-        "line": 448,
+        "line": 450,
         "text": "const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();"
       },
       {
         "file": "lib/server/http-application.js",
-        "line": 451,
+        "line": 453,
         "text": "const mode = String(req.headers['sec-fetch-mode'] || '').toLowerCase();"
       },
       {
@@ -2189,12 +2229,12 @@
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 184,
+        "line": 197,
         "text": "// JSON for fetch/XHR endpoints (uploads, collab list/delete); an HTML page for"
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 734,
+        "line": 760,
         "text": "const script = canUpload || canManage ? `<script>(function(){const root=document.querySelector('[data-collab-base]');const base=root?root.getAttribute('data-collab-base'):'';if(!base)return;const status=document.getElementById('collab-statu"
       },
       {
@@ -2209,17 +2249,17 @@
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 906,
+        "line": 918,
         "text": "if (!live.webpush) return res.status(400).json({ error: 'no-module' });"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 912,
+        "line": 924,
         "text": "if (!live.webpush) return res.status(400).json({ error: 'no-module' });"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 984,
+        "line": 996,
         "text": "if (!live.webpush) return res.status(400).json({ error: 'no-module' });"
       },
       {
@@ -2244,12 +2284,12 @@
       },
       {
         "file": "lib/server/settings-service.js",
-        "line": 387,
+        "line": 388,
         "text": "emailAvailable: !!nodemailer,"
       },
       {
         "file": "lib/server/settings-service.js",
-        "line": 389,
+        "line": 390,
         "text": "webPushAvailable: !!webpush, // the web-push module is installed on the server"
       },
       {
@@ -2349,137 +2389,142 @@
       },
       {
         "file": "public/app.js",
-        "line": 9687,
+        "line": 9688,
         "text": "// `publicLogoSet` flag. The modal is already visible, so fetch the full settings"
       },
       {
         "file": "public/app.js",
-        "line": 10983,
+        "line": 10984,
         "text": "if(code==='fetch-timeout') return t('webStorage.requestTimeout');"
       },
       {
         "file": "public/app.js",
-        "line": 11353,
+        "line": 11354,
         "text": "const r = await fetch('/api/restore', {"
       },
       {
         "file": "public/app.js",
-        "line": 11499,
+        "line": 11500,
         "text": "const toggle = $('cfg-webpush-toggle');"
       },
       {
         "file": "public/app.js",
-        "line": 11500,
+        "line": 11501,
         "text": "const testBtn = $('cfg-webpush-test');"
       },
       {
         "file": "public/app.js",
-        "line": 11501,
-        "text": "const status = $('cfg-webpush-status');"
-      },
-      {
-        "file": "public/app.js",
         "line": 11502,
-        "text": "const unavail = $('cfg-webpush-unavail');"
+        "text": "const status = $('cfg-webpush-status');"
       },
       {
         "file": "public/app.js",
         "line": 11503,
+        "text": "const unavail = $('cfg-webpush-unavail');"
+      },
+      {
+        "file": "public/app.js",
+        "line": 11504,
         "text": "const insecure = $('cfg-webpush-insecure');"
       },
       {
         "file": "public/app.js",
-        "line": 11528,
+        "line": 11529,
         "text": "const status = $('cfg-webpush-status');"
       },
       {
         "file": "public/app.js",
-        "line": 11558,
+        "line": 11559,
         "text": "if ($('cfg-webpush-toggle')) $('cfg-webpush-toggle').addEventListener('click', async () => {"
       },
       {
         "file": "public/app.js",
-        "line": 11563,
+        "line": 11564,
         "text": "if ($('cfg-webpush-test')) $('cfg-webpush-test').addEventListener('click', async () => {"
       },
       {
         "file": "public/app.js",
-        "line": 11564,
+        "line": 11565,
         "text": "const status = $('cfg-webpush-status');"
       },
       {
         "file": "public/app.js",
-        "line": 13914,
+        "line": 13915,
         "text": "const resp = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "public/app.js",
-        "line": 13915,
+        "line": 13916,
         "text": "if (!resp.ok) throw new Error('fetch');"
       },
       {
         "file": "public/app.js",
-        "line": 13932,
+        "line": 13933,
         "text": "return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream', 'X-CSRF-Token': state.csrf || '' }, body: blob });"
       },
       {
         "file": "public/app.js",
-        "line": 15325,
+        "line": 15326,
         "text": "const res = await fetch('/api/transfers/export?format=' + encodeURIComponent(format), {"
       },
       {
         "file": "public/app.js",
-        "line": 15473,
+        "line": 15474,
         "text": "const r = await fetch(url, { credentials:'same-origin', cache:'no-store' });"
       },
       {
         "file": "public/app.js",
-        "line": 15843,
+        "line": 15844,
         "text": "const response = await fetch('/api/photos/' + encodeURIComponent(photo.id) + '/' + variant, {"
       },
       {
         "file": "public/app.js",
-        "line": 15897,
+        "line": 15898,
         "text": "const response = await fetch('/api/photos/' + encodeURIComponent(s.id) + '/' + variant, {"
       },
       {
         "file": "public/app.js",
-        "line": 16375,
+        "line": 16376,
         "text": "// doesn't fetch every thumbnail up front). A single shared observer unobserves"
       },
       {
         "file": "public/app.js",
-        "line": 16425,
+        "line": 16426,
         "text": "// every thumb eagerly here would fetch the whole library on render."
       },
       {
         "file": "public/app.js",
-        "line": 16708,
+        "line": 16709,
         "text": "// once when a variant is generated after the first fetch (so its figures appear)."
       },
       {
         "file": "public/app.js",
-        "line": 16957,
+        "line": 16958,
         "text": "const response = await fetch('/api/photos/source', {"
       },
       {
         "file": "public/app.js",
-        "line": 17000,
+        "line": 17001,
         "text": "const sendPhoto = (url) => fetch(url, {"
       },
       {
         "file": "public/app.js",
-        "line": 17822,
-        "text": "return fetch('/api/enc-share' + qs, {"
+        "line": 17797,
+        "text": "var r = await fetch('/api/enc-share/status?id=' + encodeURIComponent(uploadId), { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "public/app.js",
-        "line": 17888,
+        "line": 17812,
+        "text": "res = await fetch(url, { method: 'POST', credentials: 'same-origin', headers: headers, body: blob.slice(offset, end) });"
+      },
+      {
+        "file": "public/app.js",
+        "line": 17963,
         "text": "return fetch('/api/secret?mode=' + mode + '&expiresInSeconds=' + expiry, {"
       },
       {
         "file": "public/app.js",
-        "line": 18558,
+        "line": 18633,
         "text": "refreshShares(); // re-fetch: nicknames refresh across transfers + history"
       },
       {
@@ -2489,48 +2534,53 @@
       },
       {
         "file": "public/download-resume.js",
-        "line": 269,
-        "text": "const response = await fetch(task.url, { headers, credentials:'same-origin', cache:'no-store', signal:controller.signal });"
+        "line": 426,
+        "text": "response = await fetch(task.url, { headers, credentials:'same-origin', cache:'no-store', signal:chunkController.signal });"
       },
       {
         "file": "public/download-resume.js",
-        "line": 329,
+        "line": 537,
         "text": "try { head = await fetch(url.href, { method:'HEAD', credentials:'same-origin', cache:'no-store' }); }"
       },
       {
         "file": "public/dxcollab.js",
-        "line": 122,
+        "line": 125,
         "text": "return fetch('/c/' + encodeURIComponent(token) + '/list?sub=' + encodeURIComponent(curSub), { credentials: 'same-origin' })"
       },
       {
         "file": "public/dxcollab.js",
-        "line": 142,
+        "line": 145,
         "text": "fetch('/c/' + encodeURIComponent(token) + '/delete', {"
       },
       {
         "file": "public/dxcollab.js",
-        "line": 168,
+        "line": 171,
         "text": "fetch('/c/' + encodeURIComponent(token) + '/folder', {"
       },
       {
         "file": "public/dxcollab.js",
-        "line": 261,
-        "text": "return fetch('/c/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), { credentials: 'same-origin' })"
-      },
-      {
-        "file": "public/dxcrypto.js",
-        "line": 162,
-        "text": "// A large saltLen can push metaLen past the 64-byte peek; re-fetch just enough"
+        "line": 259,
+        "text": "return fetch('/c/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), {"
       },
       {
         "file": "public/dxdecrypt.js",
-        "line": 45,
-        "text": "fetch('/s/' + encodeURIComponent(cfg.token) + '/enc', { credentials: 'same-origin' })"
+        "line": 78,
+        "text": "return fetch(encUrl, { credentials: 'same-origin', headers: headers })"
       },
       {
         "file": "public/dxdecrypt.js",
-        "line": 48,
-        "text": ".then(function (r) { if (!r.ok) throw new Error('fetch'); return r.blob(); })"
+        "line": 125,
+        "text": "// instead of a single-shot non-resumable fetch that buffers 2x file size."
+      },
+      {
+        "file": "public/dxdecrypt.js",
+        "line": 127,
+        "text": "? fetch(encUrl, { method: 'HEAD', credentials: 'same-origin', headers: { 'X-Direct-Xfer-Client': 'dxdecrypt' } })"
+      },
+      {
+        "file": "public/dxdecrypt.js",
+        "line": 155,
+        "text": "return fetch(encUrl, {"
       },
       {
         "file": "public/dxpow.js",
@@ -2589,22 +2639,22 @@
       },
       {
         "file": "public/reception.js",
-        "line": 557,
+        "line": 597,
         "text": "return fetch('/u/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), {"
       },
       {
         "file": "public/reception.js",
-        "line": 620,
+        "line": 710,
         "text": "return fetch('/u/' + encodeURIComponent(token) + '/duplicate-check?sha256=' + encodeURIComponent(it.sha256), { credentials:'same-origin', cache:'no-store' })"
       },
       {
         "file": "public/reception.js",
-        "line": 955,
+        "line": 1121,
         "text": "fetch('/u/' + encodeURIComponent(tk) + '/thread', { credentials: 'same-origin', cache: 'no-store' })"
       },
       {
         "file": "public/reception.js",
-        "line": 968,
+        "line": 1134,
         "text": "fetch('/u/' + encodeURIComponent(tk) + '/thread', {"
       },
       {
@@ -2649,267 +2699,267 @@
       },
       {
         "file": "pwa/app.js",
-        "line": 1057,
+        "line": 1062,
         "text": "fetch(url, options),"
       },
       {
         "file": "pwa/app.js",
-        "line": 1058,
+        "line": 1063,
         "text": "new Promise(function (_, reject) { fallbackTimer = setTimeout(function () { reject(new Error('fetch-timeout')); }, timeoutMs); })"
       },
       {
         "file": "pwa/app.js",
-        "line": 1070,
+        "line": 1075,
         "text": "return fetch(url, requestOptions).finally(function () {"
       },
       {
         "file": "pwa/app.js",
-        "line": 1288,
+        "line": 1293,
         "text": "var r=await fetch('/app/notifications',{credentials:'same-origin',cache:'no-store',signal:ctrl?ctrl.signal:undefined});"
       },
       {
         "file": "pwa/app.js",
-        "line": 1384,
+        "line": 1389,
         "text": "var r=await fetch('/app/notifications/prefs',{credentials:'same-origin',cache:'no-store'});"
       },
       {
         "file": "pwa/app.js",
-        "line": 1416,
+        "line": 1421,
         "text": "async function loadPwaNotificationRules(){var seq=++notificationRulesRequestSeq;try{var r=await fetch('/app/notification-rules',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('rules-'+r.status);var data=await r.json("
       },
       {
         "file": "pwa/app.js",
-        "line": 2734,
+        "line": 2739,
         "text": "await fetch('/u/' + encodeURIComponent(snap.token) + '/upload-cancel?id=' + encodeURIComponent(it.uploadId), { method: 'POST', credentials: 'same-origin' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 2964,
+        "line": 2969,
         "text": "var r = await fetch('/app/host/browse?path=' + encodeURIComponent(path || '/'), { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 3159,
+        "line": 3164,
         "text": "var r = await fetch('/app/host/shares', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 3396,
+        "line": 3401,
         "text": "var response = await fetch('/app/host/shares/' + encodeURIComponent(share.token) + '/stats-detail?period=' + encodeURIComponent(pwaHostStatsPeriod), { credentials:'same-origin', cache:'no-store', headers:{ Accept:'application/json' } });"
       },
       {
         "file": "pwa/app.js",
-        "line": 3437,
+        "line": 3442,
         "text": "var r=await fetch('/app/trash',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('trash');var data=await r.json();var items=data.items||[],canPurge=!!data.canPurge;pwaTrashPurgeSummary=data.purgeSummary||null;box.textCo"
       },
       {
         "file": "pwa/app.js",
-        "line": 3487,
+        "line": 3492,
         "text": "var r=await fetch('/app/undo',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('undo-history');"
       },
       {
         "file": "pwa/app.js",
-        "line": 3513,
+        "line": 3518,
         "text": "async function appDeleteMutate(url){if(!deviceInfo)await fetchDeviceStatus();var r=await fetch(url,{method:'DELETE',credentials:'same-origin',cache:'no-store',headers:appMutationHeaders()});if(r.status===403){var e=await r.clone().json().ca"
       },
       {
         "file": "pwa/app.js",
-        "line": 3521,
+        "line": 3526,
         "text": "try{var r=await fetch('/app/search?q='+encodeURIComponent(q)+'&semantic=1',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('search');var data=await r.json();var results=data.results||[];if(!results.length){box.textCon"
       },
       {
         "file": "pwa/app.js",
-        "line": 3579,
+        "line": 3584,
         "text": "var r = await fetch('/app/receptions', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 3678,
+        "line": 3683,
         "text": "fetch('/app/receptions/' + encodeURIComponent(tk) + '/thread', { credentials: 'same-origin', cache: 'no-store' })"
       },
       {
         "file": "pwa/app.js",
-        "line": 3844,
+        "line": 3849,
         "text": "var r = await fetch('/app/images/retention', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 3934,
+        "line": 3939,
         "text": "var r = await fetch('/app/images/search?q=' + encodeURIComponent(q) + '&limit=500', { credentials:'same-origin', cache:'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4071,
+        "line": 4076,
         "text": "try { var r = await fetch('/app/image/duplicate?hash=' + encodeURIComponent(hash), { credentials: 'same-origin', cache: 'no-store' }); return r.ok ? (await r.json()).image : null; } catch (_) { return null; }"
       },
       {
         "file": "pwa/app.js",
-        "line": 4075,
+        "line": 4080,
         "text": "var r = await fetch('/app/qr?data=' + encodeURIComponent(url), { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4244,
+        "line": 4249,
         "text": "var r = await fetch('/app/album/' + encodeURIComponent(album.token) + '/invitations', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4270,
+        "line": 4275,
         "text": "try { var r = await fetch('/app/albums', { credentials: 'same-origin', cache: 'no-store' }); if (!r.ok) throw new Error(); imageAlbums = (await r.json()).albums || []; } catch (_) { imageAlbums = []; }"
       },
       {
         "file": "pwa/app.js",
-        "line": 4312,
+        "line": 4317,
         "text": "var r = await fetch('/app/images/dashboard?days=' + encodeURIComponent(days), { credentials: 'same-origin', cache: 'no-store' }); if (!r.ok) throw new Error();"
       },
       {
         "file": "pwa/app.js",
-        "line": 4369,
+        "line": 4374,
         "text": "var resp = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4370,
+        "line": 4375,
         "text": "if (!resp.ok) throw new Error('fetch');"
       },
       {
         "file": "pwa/app.js",
-        "line": 4584,
+        "line": 4589,
         "text": "var response = await fetch('/app/image/' + encodeURIComponent(photo.token) + '/stats-detail', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4796,
+        "line": 4801,
         "text": "// fetch() resolves even for HTTP 4xx/5xx. Mini + Micro are required; adaptive"
       },
       {
         "file": "pwa/app.js",
-        "line": 4839,
+        "line": 4844,
         "text": "var fresh = await fetch('/app/image/' + encodeURIComponent(photo.token) + '/stats', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4848,
+        "line": 4853,
         "text": "var sourceResponse = await fetch(sourceUrl, { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4895,
+        "line": 4900,
         "text": "var r = await fetch('/app/image/' + encodeURIComponent(photo.token) + '/preview/full', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4915,
+        "line": 4920,
         "text": "var fresh = await fetch('/app/image/' + encodeURIComponent(photo.token) + '/stats', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 4928,
+        "line": 4933,
         "text": "var r = await fetch('/app/image/' + encodeURIComponent(photo.token) + '/versions', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 6933,
+        "line": 7053,
         "text": "var r = await fetch('/app/activity/recent?limit=1000', { credentials:'same-origin', cache:'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7174,
+        "line": 7294,
         "text": "// the upload preflight fails closed until Direct-Xfer can fetch the policy."
       },
       {
         "file": "pwa/app.js",
-        "line": 7194,
+        "line": 7314,
         "text": "return requestOptions.timeoutMs ? fetchWithTimeout(url, opts, requestOptions.timeoutMs) : fetch(url, opts);"
       },
       {
         "file": "pwa/app.js",
-        "line": 7694,
+        "line": 7815,
         "text": "var r = await fetch('/app/webauthn/passkeys', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7772,
+        "line": 7893,
         "text": "var r = await fetch(url, { method: 'DELETE', credentials: 'same-origin', cache: 'no-store', headers: appMutationHeaders() });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7777,
+        "line": 7898,
         "text": "r = await fetch(url, { method: 'DELETE', credentials: 'same-origin', cache: 'no-store', headers: appMutationHeaders() });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7853,
+        "line": 7974,
         "text": "var response = await fetch('/app/device/status', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7858,
+        "line": 7979,
         "text": "var r = await fetch('/app/device/register', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': status.csrf }, body: JSON.stringify({ name: name }) });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7874,
+        "line": 7995,
         "text": "var status = await fetch('/app/device/status', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7876,
+        "line": 7997,
         "text": "var r = await fetch('/app/device/pairing', {"
       },
       {
         "file": "pwa/app.js",
-        "line": 7966,
+        "line": 8087,
         "text": "var pendingReq = fetch('/app/inbox/' + encodeURIComponent(token) + '/pending', { credentials: 'same-origin', cache: 'no-store' }).then(function(resp){ return resp.ok ? resp.json() : { pending: [] }; }).catch(function(){ return { pending: []"
       },
       {
         "file": "pwa/app.js",
-        "line": 7967,
+        "line": 8088,
         "text": "var r = await fetch('/app/inbox/' + encodeURIComponent(token) + '/files', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 8027,
+        "line": 8148,
         "text": "var r = await fetch('/app/qr?data=' + encodeURIComponent(url), { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 9498,
+        "line": 9625,
         "text": "var response = await fetch('/app/install-info', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 9680,
+        "line": 9811,
         "text": "try{var r=await fetch('/pwa/install-state',{credentials:'same-origin',cache:'no-store'});if(r.ok){var d=await r.json();server=!!d.installed;}}catch(_){}"
       },
       {
         "file": "pwa/app.js",
-        "line": 9772,
+        "line": 9903,
         "text": "var r = await fetch(u.href, { mode: 'cors', credentials: 'omit', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 10185,
+        "line": 10316,
         "text": "var r = await fetch('/app/image/' + encodeURIComponent(photo.token) + '/preview/full', { credentials:'same-origin', cache:'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 10888,
+        "line": 11022,
         "text": "fetch('/u/' + encodeURIComponent(currentDest.token) + '/unlock', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'password=' + encodeURIComponent($('unlock-pw').value) })"
       },
       {
         "file": "pwa/app.js",
-        "line": 11572,
+        "line": 11706,
         "text": "var st = await fetch('/app/device/status', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); });"
       },
       {
         "file": "pwa/app.js",
-        "line": 11576,
+        "line": 11710,
         "text": "var ir = await fetch('/app/images?limit=500&includeInactive=1', { credentials: 'same-origin', cache: 'no-store' });"
       },
       {
         "file": "pwa/app.js",
-        "line": 11581,
+        "line": 11715,
         "text": "var html = await fetch('/app/', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.text(); });"
       },
       {
@@ -2944,22 +2994,22 @@
       },
       {
         "file": "pwa/sw.js",
-        "line": 232,
+        "line": 247,
         "text": "return fetch(url, options).finally(function () { if (timer) clearTimeout(timer); });"
       },
       {
         "file": "pwa/sw.js",
-        "line": 542,
+        "line": 652,
         "text": "self.addEventListener('fetch', function (event) {"
       },
       {
         "file": "pwa/sw.js",
-        "line": 554,
+        "line": 664,
         "text": "event.respondWith(fetch(request).catch(function () {"
       },
       {
         "file": "pwa/sw.js",
-        "line": 570,
+        "line": 680,
         "text": "var refresh = fetch(request).then(function (response) {"
       },
       {
@@ -3089,8 +3139,8 @@
       },
       {
         "file": "test/dependabot-workflow-pins.test.js",
-        "line": 39,
-        "text": "const semvers = {express:'4.22.3', nodemailer:'10.1.0'};"
+        "line": 45,
+        "text": "const semvers = {express:'4.22.3', nodemailer:'10.1.4'};"
       },
       {
         "file": "test/github-vulnerability-remediation-1.71.48.test.js",
@@ -3110,12 +3160,12 @@
       {
         "file": "test/github-vulnerability-remediation.test.js",
         "line": 20,
-        "text": "assert.equal(pkg.dependencies.nodemailer, \"^10.1.0\");"
+        "text": "assert.equal(pkg.dependencies.nodemailer, \"^10.1.4\");"
       },
       {
         "file": "test/github-vulnerability-remediation.test.js",
         "line": 21,
-        "text": "assert.equal(lock.packages[\"node_modules/nodemailer\"].version, \"10.1.0\");"
+        "text": "assert.equal(lock.packages[\"node_modules/nodemailer\"].version, \"10.1.4\");"
       },
       {
         "file": "test/github-vulnerability-remediation.test.js",
@@ -3180,12 +3230,12 @@
       {
         "file": "test/nodemailer-security.test.js",
         "line": 17,
-        "text": "assert.equal(pkg.dependencies.nodemailer, '^10.1.0');"
+        "text": "assert.equal(pkg.dependencies.nodemailer, '^10.1.4');"
       },
       {
         "file": "test/nodemailer-security.test.js",
         "line": 18,
-        "text": "assert.equal(lock.packages[''].dependencies.nodemailer, '^10.1.0');"
+        "text": "assert.equal(lock.packages[''].dependencies.nodemailer, '^10.1.4');"
       },
       {
         "file": "test/nodemailer-security.test.js",
@@ -3195,7 +3245,7 @@
       {
         "file": "test/nodemailer-security.test.js",
         "line": 22,
-        "text": "assert.match(resolved.resolved || '', /nodemailer-10\\.1\\.0\\.tgz$/);"
+        "text": "assert.match(resolved.resolved || '', /nodemailer-10\\.1\\.4\\.tgz$/);"
       },
       {
         "file": "test/nodemailer-security.test.js",
@@ -3490,7 +3540,7 @@
       {
         "file": "test/pwa-admin-features-15-19-21-1.64.0.test.js",
         "line": 196,
-        "text": "const asset = await fetch(base + '/app/admin-audit-connectors.js?v=500');"
+        "text": "const asset = await fetch(base + '/app/admin-audit-connectors.js?v=502');"
       },
       {
         "file": "test/pwa-admin-features-15-19-21-1.64.0.test.js",
@@ -3540,7 +3590,7 @@
       {
         "file": "test/pwa-admin-features-3-7-1.64.0.test.js",
         "line": 218,
-        "text": "const publicAsset = await fetch(base + '/app/admin-advanced.js?v=500');"
+        "text": "const publicAsset = await fetch(base + '/app/admin-advanced.js?v=502');"
       },
       {
         "file": "test/pwa-admin-features-3-7-1.64.0.test.js",
@@ -3630,12 +3680,12 @@
       {
         "file": "test/pwa-mobile-features-24-25-27-29-31-42-45-46-47-1.64.0.test.js",
         "line": 150,
-        "text": "const mod = await fetch(base + '/app/mobile-intelligence.js?v=500');"
+        "text": "const mod = await fetch(base + '/app/mobile-intelligence.js?v=502');"
       },
       {
         "file": "test/pwa-mobile-features-24-25-27-29-31-42-45-46-47-1.64.0.test.js",
         "line": 154,
-        "text": "const r = await fetch(base + '/app/' + name + '?v=500');"
+        "text": "const r = await fetch(base + '/app/' + name + '?v=502');"
       },
       {
         "file": "test/pwa-routes-refactor.test.js",
@@ -3745,31 +3795,31 @@
       {
         "file": "test/release-maintenance.test.js",
         "line": 28,
-        "text": "assert.equal(pkg.dependencies.nodemailer, '^10.1.0');"
+        "text": "assert.equal(pkg.dependencies.nodemailer, '^10.1.4');"
       },
       {
         "file": "test/release-maintenance.test.js",
         "line": 29,
-        "text": "assert.equal(lock.packages['node_modules/nodemailer'].version, '10.1.0');"
+        "text": "assert.equal(lock.packages['node_modules/nodemailer'].version, '10.1.4');"
       },
       {
         "file": "test/release-maintenance.test.js",
-        "line": 92,
+        "line": 98,
         "text": "'nodemailer-security-1.71.47.test.js',"
       },
       {
         "file": "test/release-maintenance.test.js",
-        "line": 96,
+        "line": 102,
         "text": "'nodemailer-security.test.js',"
       },
       {
         "file": "test/release-maintenance.test.js",
-        "line": 100,
+        "line": 106,
         "text": "'nodemailer-security-1.71.47.test.js',"
       },
       {
         "file": "test/release-maintenance.test.js",
-        "line": 111,
+        "line": 117,
         "text": "assert.ok(selected.includes('nodemailer-security.test.js'));"
       },
       {
@@ -4126,32 +4176,52 @@
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 669,
+        "line": 735,
         "text": "// make a later purge unlink an arbitrary host path. Imported links therefore"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 1282,
+        "line": 1348,
         "text": "try { await fs.promises.unlink(file); } catch (_) {}"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 2258,
-        "text": "const ws = fs.createWriteStream(dest);"
+        "line": 2368,
+        "text": "const ws = fs.createWriteStream(part, { flags: onDisk > 0 ? 'a' : 'w', mode: 0o600 });"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 2264,
-        "text": "fs.unlink(dest, () => {});"
+        "line": 2378,
+        "text": "const rm = () => { fs.unlink(part, () => {}); };"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 2305,
+        "line": 2379,
+        "text": "if (ws.closed) rm(); else ws.once('close', rm);"
+      },
+      {
+        "file": "lib/server/admin-share-routes.js",
+        "line": 2442,
         "text": "const ws = fs.createWriteStream(dest, { mode: 0o600 });"
       },
       {
         "file": "lib/server/admin-share-routes.js",
-        "line": 2310,
+        "line": 2448,
+        "text": "const rm = () => { fs.unlink(dest, () => {}); };"
+      },
+      {
+        "file": "lib/server/admin-share-routes.js",
+        "line": 2449,
+        "text": "if (ws.closed) rm(); else ws.once('close', rm);"
+      },
+      {
+        "file": "lib/server/admin-share-routes.js",
+        "line": 2496,
+        "text": "const ws = fs.createWriteStream(dest, { mode: 0o600 });"
+      },
+      {
+        "file": "lib/server/admin-share-routes.js",
+        "line": 2501,
         "text": "fs.unlink(dest, () => {});"
       },
       {
@@ -4241,87 +4311,87 @@
       },
       {
         "file": "lib/server/public-share-routes.js",
-        "line": 1299,
+        "line": 1378,
         "text": "// unreadable for a second request. A transient unlink failure is retryable."
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 465,
+        "line": 477,
         "text": "// always sends a default deviceName, which used to clobber a custom rename on every"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 466,
+        "line": 478,
         "text": "// sign-in. The name is only set when the device is first issued, or via explicit rename."
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1480,
+        "line": 1492,
         "text": "const dxPix = imageDimensions(dest); if (dxPix && dxPix.w * dxPix.h > IMAGE_MAX_PIXELS) { fs.unlink(dest, () => {}); return res.status(413).json({ error:'image-too-many-pixels', maxPixels: IMAGE_MAX_PIXELS }); }"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1485,
+        "line": 1497,
         "text": "fs.unlink(dest, () => {});"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1496,
+        "line": 1508,
         "text": "if (dlpDecision(req, res, dlpBody, scan, 'pwa-photo-replace', { file:dest, name:nextName })) { fs.unlink(dest, () => {}); return; }"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1498,
+        "line": 1510,
         "text": "const hashLock = await acquireManagedPhotoHashResponseLock(res, finalSha256); if (!hashLock) { fs.unlink(dest, () => {}); return; }"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1500,
+        "line": 1512,
         "text": "if (duplicate && !/^(1|true|yes|on)$/i.test(String(req.query.duplicateOverride || ''))) { fs.unlink(dest, () => {}); return res.status(409).json({ error:'duplicate-content', duplicate:duplicatePhotoPayload(duplicate,req,true), sha256:finalS"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1505,
+        "line": 1517,
         "text": "try { archivedVersion = archiveCurrentPhotoVersion(photo, { reason:'edit', operations:editOperations }); } catch (e) { fs.unlink(dest, () => {}); return res.status(500).json({ error: 'archive-failed' }); }"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1525,
+        "line": 1537,
         "text": "})().catch(() => { fs.unlink(dest, () => {}); if (!res.headersSent) res.status(500).json({ error:'dlp-scan-failed' }); else res.destroy(); });"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1543,
+        "line": 1555,
         "text": "const dxPix = imageDimensions(dest); if (dxPix && dxPix.w * dxPix.h > IMAGE_MAX_PIXELS) { fs.unlink(dest, () => {}); return res.status(413).json({ error:'image-too-many-pixels', maxPixels: IMAGE_MAX_PIXELS }); }"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1548,
+        "line": 1560,
         "text": "fs.unlink(dest, () => {});"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1559,
+        "line": 1571,
         "text": "if (dlpDecision(req, res, dlpBody, scan, 'pwa-photo-create', { file:dest, name })) { fs.unlink(dest, () => {}); return; }"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1561,
+        "line": 1573,
         "text": "const hashLock = await acquireManagedPhotoHashResponseLock(res, finalSha256); if (!hashLock) { fs.unlink(dest, () => {}); return; }"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1563,
+        "line": 1575,
         "text": "if (duplicate && !/^(1|true|yes|on)$/i.test(String(req.query.duplicateOverride || ''))) { fs.unlink(dest, () => {}); return res.status(409).json({ error:'duplicate-content', duplicate:duplicatePhotoPayload(duplicate,req,true), sha256:finalS"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 1581,
+        "line": 1593,
         "text": "})().catch(() => { fs.unlink(dest, () => {}); if (!res.headersSent) res.status(500).json({ error:'dlp-scan-failed' }); else res.destroy(); });"
       },
       {
         "file": "lib/server/pwa-routes.js",
-        "line": 2289,
+        "line": 2301,
         "text": "app.post('/app/device/rename', pwaJsonParser, (req, res) => {"
       },
       {
@@ -4366,118 +4436,138 @@
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 632,
+        "line": 653,
         "text": "try { await fs.promises.unlink(partPath(s, id)); }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 716,
+        "line": 771,
         "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 740,
+        "line": 801,
         "text": "if (!pending.ok) { try { await fs.promises.unlink(part); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 758,
+        "line": 821,
         "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 799,
+        "line": 846,
+        "text": "await fs.promises.copyFile(part, stagedPart);"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 881,
         "text": "try { await fs.promises.rename(target, replacedBackup); }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 806,
-        "text": "await fs.promises.rename(part, target);"
+        "line": 888,
+        "text": "await fs.promises.rename(moveSource, target);"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 808,
-        "text": "try { await fs.promises.copyFile(part, target); await fs.promises.unlink(part); }"
+        "line": 890,
+        "text": "try { await fs.promises.copyFile(moveSource, target); await fs.promises.unlink(moveSource); }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 810,
+        "line": 892,
         "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 811,
+        "line": 893,
         "text": "if (replacedBackup) { try { await fs.promises.rename(replacedBackup, target); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 820,
+        "line": 904,
         "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 821,
+        "line": 905,
         "text": "if (replacedBackup) { try { await fs.promises.rename(replacedBackup, target); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 838,
+        "line": 922,
         "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 865,
+        "line": 950,
         "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 866,
+        "line": 951,
         "text": "try { await fs.promises.rename(outcome.replacedBackup, target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 873,
+        "line": 962,
+        "text": "if (outcome.usedStaged) { try { await fs.promises.unlink(part); } catch (_) {} }"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 964,
         "text": "if (outcome.replacedBackup) { try { await fs.promises.unlink(outcome.replacedBackup); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 929,
+        "line": 980,
+        "text": "if (stagedPart) { try { await fs.promises.unlink(stagedPart); } catch (_) {} }"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 995,
+        "text": "try { await fs.promises.unlink(part); } catch (_) {}"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1039,
         "text": "const ws = fs.createWriteStream(part, { flags: 'a' }); // append from the current offset"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 937,
-        "text": "fs.unlink(part, () => {});"
+        "line": 1043,
+        "text": "const removeNow = () => { fs.unlink(part, () => {}); };"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 951,
-        "text": "try { fs.unlink(part, () => {}); } catch (_) {}"
-      },
-      {
-        "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1003,
+        "line": 1127,
         "text": "const ws = fs.createWriteStream(target, { flags: 'w' });"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1010,
+        "line": 1132,
+        "text": "const removeNow = () => { fs.unlink(target, () => {}); };"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1172,
         "text": "fs.unlink(target, () => {});"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1037,
-        "text": "fs.unlink(target, () => {});"
-      },
-      {
-        "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1058,
+        "line": 1193,
         "text": "else { try { await fs.promises.unlink(target); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1087,
+        "line": 1226,
         "text": "fs.unlink(target, () => {});"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1257,
+        "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
         "file": "lib/server/restore-service.js",
@@ -4546,72 +4636,97 @@
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 734,
-        "text": "try { await fs.promises.rename(srcPart, dest); }"
+        "line": 621,
+        "text": "// atomic rename instead of a slow cross-volume EXDEV copy."
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 736,
-        "text": "try { await fs.promises.copyFile(srcPart, dest); await fs.promises.unlink(srcPart); }"
+        "line": 739,
+        "text": "await fs.promises.copyFile(srcPart, stagedPath);"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 754,
+        "line": 742,
+        "text": "if (stagedPath) { try { await fs.promises.unlink(stagedPath); } catch (_) {} }"
+      },
+      {
+        "file": "lib/server/upload-reception-service.js",
+        "line": 771,
+        "text": "try { await fs.promises.rename(moveSource, dest); }"
+      },
+      {
+        "file": "lib/server/upload-reception-service.js",
+        "line": 773,
+        "text": "try { await fs.promises.copyFile(moveSource, dest); await fs.promises.unlink(moveSource); }"
+      },
+      {
+        "file": "lib/server/upload-reception-service.js",
+        "line": 793,
         "text": "try { await fs.promises.unlink(dest); } catch (_) {}"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 766,
+        "line": 796,
+        "text": "if (usedStaged) { try { await fs.promises.unlink(srcPart); } catch (_) {} }"
+      },
+      {
+        "file": "lib/server/upload-reception-service.js",
+        "line": 802,
+        "text": "if (stagedPath) { try { await fs.promises.unlink(stagedPath); } catch (_) {} }"
+      },
+      {
+        "file": "lib/server/upload-reception-service.js",
+        "line": 809,
         "text": "// short rename→metadata insertion window."
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 778,
+        "line": 821,
         "text": "await fs.promises.unlink(file); removed += 1;"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 827,
+        "line": 870,
         "text": "try { await fs.promises.rename(target, restorePath); return true; }"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 829,
+        "line": 872,
         "text": "try { await fs.promises.copyFile(target, restorePath); await fs.promises.unlink(target); return true; }"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 833,
+        "line": 876,
         "text": "await fs.promises.unlink(target); return true;"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 865,
+        "line": 908,
         "text": "try { await fs.promises.rename(src, dest); }"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 867,
+        "line": 910,
         "text": "try { await fs.promises.copyFile(src, dest); await fs.promises.unlink(src); }"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 868,
+        "line": 911,
         "text": "catch (e) { try { await fs.promises.unlink(dest); } catch (_) {} return { error: 'write-error' }; }"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 945,
+        "line": 1008,
         "text": "try { await fs.promises.rename(src, dest); } catch (_) { try { await fs.promises.unlink(src); } catch (e) {} }"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 966,
+        "line": 1029,
         "text": "try { await fs.promises.rename(part, dest); } catch (_) { try { await fs.promises.unlink(part); } catch (_) {} }"
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 990,
+        "line": 1053,
         "text": "fs.stat(p, (e, st) => { if (!e && st.mtimeMs < cutoff) fs.unlink(p, () => {}); });"
       },
       {
@@ -4706,37 +4821,37 @@
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 153,
+        "line": 228,
         "text": "if (removePart) { try { await fs.promises.unlink(part); } catch (_) {} }"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 200,
+        "line": 325,
         "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 246,
+        "line": 385,
         "text": "if (offset > total) { try { await fs.promises.unlink(part); } catch (_) {} req.resume(); return res.status(409).json({ error:'upload-size-mismatch', offset:0 }); }"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 263,
+        "line": 403,
         "text": "const ws = fs.createWriteStream(part, { flags:offset ? 'a' : 'w', mode:0o600 });"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 267,
+        "line": 408,
         "text": "catch (_) { try { fs.unlink(part, () => {}); } catch (_) {} }"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 272,
+        "line": 413,
         "text": "// asynchronous unlink.  Otherwise defer removal until close."
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 321,
+        "line": 471,
         "text": "if (!uploadId) { try { await fs.promises.unlink(part); } catch (_) {} }"
       },
       {
@@ -4821,77 +4936,77 @@
       },
       {
         "file": "public/app.js",
-        "line": 12332,
+        "line": 12333,
         "text": "// Don't rebuild the list while the user is typing in it (inline rename, adding"
       },
       {
         "file": "public/app.js",
-        "line": 13167,
+        "line": 13168,
         "text": "// name (reflects a rename done in the PWA). Owner/admin only, like the owner chip."
       },
       {
         "file": "public/app.js",
-        "line": 13348,
+        "line": 13349,
         "text": "const rm = el('button', { class: 'item-x', text: '✕', attrs: { title: t('sh.removeItem') } });"
       },
       {
         "file": "public/app.js",
-        "line": 13349,
+        "line": 13350,
         "text": "rm.addEventListener('click', () => removeItem(s, idx));"
       },
       {
         "file": "public/app.js",
-        "line": 13350,
+        "line": 13351,
         "text": "row.appendChild(rm);"
       },
       {
         "file": "public/app.js",
-        "line": 14243,
+        "line": 14244,
         "text": "// Inline rename: turn the card's name into an input on double-click."
       },
       {
         "file": "public/app.js",
-        "line": 16193,
+        "line": 16194,
         "text": "// their <img> previews stay decoded and in place (no flicker on rename / expiry"
       },
       {
         "file": "public/app.js",
-        "line": 16465,
+        "line": 16466,
         "text": "// Double-click the name to rename in place."
       },
       {
         "file": "public/app.js",
-        "line": 16564,
+        "line": 16565,
         "text": "const rename = el('button', { class: 'btn ghost sm', text: t('photo.rename') });"
       },
       {
         "file": "public/app.js",
-        "line": 16565,
+        "line": 16566,
         "text": "rename.addEventListener('click', () => startPhotoRename(s, nameEl));"
       },
       {
         "file": "public/app.js",
-        "line": 16566,
+        "line": 16567,
         "text": "actions.appendChild(rename);"
       },
       {
         "file": "public/app.js",
-        "line": 16723,
+        "line": 16724,
         "text": "// Inline rename for a photo card (restores the name on cancel/failure)."
       },
       {
         "file": "public/app.js",
-        "line": 18108,
+        "line": 18183,
         "text": "const rename = el('button', { class: 'btn ghost sm', text: t('acc.rename') });"
       },
       {
         "file": "public/app.js",
-        "line": 18109,
+        "line": 18184,
         "text": "rename.addEventListener('click', () => renameAccount(a, a.id === selfId));"
       },
       {
         "file": "public/app.js",
-        "line": 18110,
+        "line": 18185,
         "text": "actions.appendChild(rename);"
       },
       {
@@ -4926,92 +5041,92 @@
       },
       {
         "file": "pwa/app.js",
-        "line": 2687,
+        "line": 2692,
         "text": "var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'icon-action remove'; rm.textContent = '✕'; rm.title = t('remove'); rm.setAttribute('aria-label', t('remove'));"
       },
       {
         "file": "pwa/app.js",
-        "line": 2688,
+        "line": 2693,
         "text": "rm.addEventListener('click', function () { removeItem(it, true); }); actions.appendChild(rm); top.appendChild(actions);"
       },
       {
         "file": "pwa/app.js",
-        "line": 3736,
+        "line": 3741,
         "text": "var ids = ['img-sort', 'img-filter', 'img-expiry', 'img-max-views', 'img-hotlink-hosts', 'img-smart-blur', 'img-tags', 'img-note', 'img-rename-template', 'img-copy-template', 'img-action-1', 'img-action-2', 'img-action-3'];"
       },
       {
         "file": "pwa/app.js",
-        "line": 3742,
+        "line": 3747,
         "text": "['img-sort', 'img-filter', 'img-expiry', 'img-max-views', 'img-hotlink-hosts', 'img-smart-blur', 'img-tags', 'img-note', 'img-rename-template', 'img-copy-template', 'img-action-1', 'img-action-2', 'img-action-3'].forEach(function (id) {"
       },
       {
         "file": "pwa/app.js",
-        "line": 4013,
+        "line": 4018,
         "text": "var tpl = String($('img-rename-template') && $('img-rename-template').value || '').trim();"
       },
       {
         "file": "pwa/app.js",
-        "line": 7525,
+        "line": 7646,
         "text": "if ($('rename-device-btn')) $('rename-device-btn').classList.toggle('hidden', !paired || !deviceInfo.device);"
       },
       {
         "file": "pwa/app.js",
-        "line": 7562,
+        "line": 7683,
         "text": "var rename = document.createElement('button'); rename.type = 'button'; rename.className = 'btn ghost sm'; rename.textContent = t('renameDevice');"
       },
       {
         "file": "pwa/app.js",
-        "line": 7563,
+        "line": 7684,
         "text": "rename.addEventListener('click', function () { renameDevice(d.id, d.name, false); }); row.appendChild(rename);"
       },
       {
         "file": "pwa/app.js",
-        "line": 7678,
+        "line": 7799,
         "text": "var rm = el('button', { class: 'btn danger sm', attrs: { type: 'button' }, text: t('passkeyRemove') });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7679,
+        "line": 7800,
         "text": "rm.disabled = biometricMutationInFlight || !(deviceInfo && deviceInfo.passkeyManagement === true);"
       },
       {
         "file": "pwa/app.js",
-        "line": 7680,
+        "line": 7801,
         "text": "rm.addEventListener('click', function () { removePasskey(p); });"
       },
       {
         "file": "pwa/app.js",
-        "line": 7681,
+        "line": 7802,
         "text": "row.appendChild(rm);"
       },
       {
         "file": "pwa/app.js",
-        "line": 7916,
+        "line": 8037,
         "text": "var r = await appMutate('/app/device/rename', 'application/json', JSON.stringify({ id: (isCurrent ? null : id) || null, name: name }));"
       },
       {
         "file": "pwa/app.js",
-        "line": 7917,
+        "line": 8038,
         "text": "if (!r.ok) throw new Error('rename');"
       },
       {
         "file": "pwa/app.js",
-        "line": 9855,
+        "line": 9986,
         "text": "// Bulk rename selected files with a shared prefix + auto numbering."
       },
       {
         "file": "pwa/app.js",
-        "line": 10921,
+        "line": 11055,
         "text": "if ($('rename-device-btn')) $('rename-device-btn').addEventListener('click', function () { renameDevice(null, deviceInfo && deviceInfo.device && deviceInfo.device.name, true); });"
       },
       {
         "file": "pwa/app.js",
-        "line": 11035,
+        "line": 11169,
         "text": "['img-expiry', 'img-max-views', 'img-hotlink-hosts', 'img-smart-blur', 'img-tags', 'img-note', 'img-rename-template'].forEach(function (id) { if ($(id)) $(id).addEventListener('change', persistImagePreferences); });"
       },
       {
         "file": "pwa/app.js",
-        "line": 11130,
+        "line": 11264,
         "text": "if ($('bulk-rename-btn')) $('bulk-rename-btn').addEventListener('click', bulkRename);"
       },
       {

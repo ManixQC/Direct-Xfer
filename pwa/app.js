@@ -9,8 +9,8 @@
 (function () {
   // Build tag, shown in the footer so a user can confirm at a glance which version
   // is actually running after an update. Keep it in lock-step with sw.js VERSION.
-  var APP_VERSION = '1.72.6';
-  var APP_BUILD = '2026.10.13-pwa521';
+  var APP_VERSION = '1.72.7';
+  var APP_BUILD = '2026.12.30-pwa522';
   // Upload blocks are deliberately small on mobile. A number of reverse proxies
   // still default to a 1 MiB request-body limit; an 8 MiB first block can therefore
   // be rejected before the browser emits any useful progress event, which looks like
@@ -626,9 +626,9 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
     if (manifest) {
       // Keep the URL sink independent from the DOM/select value. Only literal,
       // same-origin manifest paths can reach href.
-      var manifestHref = '/direct-xfer-pwa.webmanifest?v=501';
-      if (lang === 'en') manifestHref = '/direct-xfer-pwa-en.webmanifest?v=501';
-      else if (lang === 'es') manifestHref = '/direct-xfer-pwa-es.webmanifest?v=501';
+      var manifestHref = '/direct-xfer-pwa.webmanifest?v=502';
+      if (lang === 'en') manifestHref = '/direct-xfer-pwa-en.webmanifest?v=502';
+      else if (lang === 'es') manifestHref = '/direct-xfer-pwa-es.webmanifest?v=502';
       manifest.href = manifestHref;
     }
     $('lang-select').value = lang;
@@ -993,6 +993,11 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       var shouldRefresh = distance >= threshold;
       tracking = false;
       if (!shouldRefresh) { reset(); return; }
+      if (hasActiveUploads()) {
+        reset();
+        toast(t('sending') || 'Upload in progress…', 'warn');
+        return;
+      }
       indicator.classList.add('refreshing');
       indicator.classList.remove('ready');
       indicator.style.setProperty('--pull-distance', '92px');
@@ -4062,7 +4067,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
     while (done < blob.size) {
       var end = Math.min(blob.size, done + step), part = new Uint8Array(await blob.slice(done,end).arrayBuffer()); hash.update(part); done=end;
       if (onProgress) onProgress(blob.size ? done/blob.size : 1);
-      if ((done / step) % 8 === 0) await sleep(0); // keep Android's UI responsive while hashing GBs
+      await sleep(0); // keep Android's UI responsive while hashing GBs
     }
     if (onProgress) onProgress(1); return hash.hex();
   }
@@ -5706,14 +5711,20 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
   }
 
   // Upload protocol ----------------------------------------------------------
-  var FATAL = ['ext-blocked', 'ext-not-allowed', 'file-too-large', 'too-large', 'quota-full', 'max-files', 'revoked', 'locked', 'stopped', 'infected'];
+  var FATAL = [
+    'ext-blocked', 'ext-not-allowed', 'file-too-large', 'too-large', 'quota-full', 'max-files',
+    'revoked', 'locked', 'stopped', 'infected', 'content-blocked', 'storage-cap',
+    'sender-required', 'hash-mismatch', 'hash-failed', 'duplicate', 'security-link-suspended',
+    'upload-id-conflict', 'access-denied', 'l3-independent-auth-required',
+  ];
   function reasonText(code) {
     if (code === 'ext-blocked' || code === 'ext-not-allowed') return t('typeBlocked');
     if (code === 'file-too-large' || code === 'too-large') return t('fileTooLarge');
-    if (code === 'quota-full') return t('quotaFull');
+    if (code === 'quota-full' || code === 'storage-cap') return t('quotaFull');
     if (code === 'max-files') return t('maxFiles');
-    if (code === 'revoked' || code === 'locked' || code === 'stopped') return t('unavailable');
+    if (code === 'revoked' || code === 'locked' || code === 'stopped' || code === 'access-denied' || code === 'security-link-suspended') return t('unavailable');
     if (code === 'infected') return t('infected');
+    if (code === 'sender-required') return t('senderRequired');
     if (code === 'upload-stalled') return t('uploadStalled');
     return code ? t('error') : t('networkError');
   }
@@ -5772,11 +5783,27 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
     if (snapshot.enc && (!window.DXCrypto || !window.DXCrypto.available)) { toast(t('noCrypto'), 'err'); return false; }
     return true;
   }
-  function getOffset(snapshot, id) {
+  function getUploadStatus(snapshot, id) {
     return fetchWithTimeout('/u/' + encodeURIComponent(snapshot.token) + '/upload-status?id=' + encodeURIComponent(id), { credentials: 'same-origin', cache: 'no-store' }, OFFSET_TIMEOUT_MS)
-      .then(function (r) { return r.ok ? r.json() : { offset: 0 }; })
-      .then(function (d) { return Math.max(0, Number(d && d.offset) || 0); })
-      .catch(function () { return 0; });
+      .then(function (r) {
+        if (!r.ok) return { ok: false, offset: null, complete: false, finalizing: false, failed: false, error: '', status: r.status, response: null };
+        return r.json().then(function (d) {
+          return {
+            ok: true,
+            offset: Math.max(0, Number(d && d.offset) || 0),
+            complete: !!(d && d.complete),
+            finalizing: !!(d && d.finalizing),
+            failed: !!(d && d.failed),
+            error: (d && d.error) || '',
+            status: (d && d.status) || 0,
+            response: d && d.response ? d.response : null
+          };
+        });
+      })
+      .catch(function () { return { ok: false, offset: null, complete: false, finalizing: false, failed: false, error: '', status: 0, response: null }; });
+  }
+  function getOffset(snapshot, id) {
+    return getUploadStatus(snapshot, id).then(function (st) { return st.ok && st.offset != null ? st.offset : 0; });
   }
   // Reachability probe: any HTTP reply (even 4xx) to a plain GET on the same origin
   // means the server is reachable and the failure was specific to the upload POST.
@@ -5801,6 +5828,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       try { fr.readAsArrayBuffer(slice); } catch (_) { resolve(false); }
     });
   }
+  var CHUNK_IDLE_TIMEOUT_MS = 120 * 1000;
   function putChunk(it, offset) {
     return new Promise(function (resolve) {
       if (it.state === 'removed') return resolve({ cancelled: true });
@@ -5808,6 +5836,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       var chunkSize = Math.max(MIN_CHUNK, it.chunkSize || initialChunkSize());
       it.chunkSize = chunkSize;
       var end = Math.min(it.upSize, offset + chunkSize);
+      var isFinalChunk = end >= it.upSize;
       var xhr = new XMLHttpRequest(); it.xhr = xhr; activeXhrs.add(xhr);
       var qs = '?path=' + encodeURIComponent(it.upName) + '&id=' + encodeURIComponent(it.uploadId) + '&size=' + it.upSize + '&offset=' + offset;
       if (it.snapshot.sender) qs += '&sender=' + encodeURIComponent(it.snapshot.sender);
@@ -5815,24 +5844,41 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       if (it.contentHash) qs += '&sha256=' + encodeURIComponent(it.contentHash);
       xhr.open('POST', '/u/' + encodeURIComponent(it.snapshot.token) + '/upload' + qs);
       xhr.withCredentials = true;
-      xhr.timeout = UPLOAD_TIMEOUT_MS;
+      // Avoid aborting slow-but-progressing chunks on a fixed wall-clock timer:
+      // use a progress-reset idle watchdog while bytes flow, and a generous
+      // finalize window once the last byte leaves the browser.
+      xhr.timeout = 0;
       xhr.setRequestHeader('Content-Type', 'application/octet-stream');
       xhr.setRequestHeader('Cache-Control', 'no-store');
       var started = Date.now();
-      var settled = false, sentAny = false;
+      var settled = false, sentAny = false, timedOut = false, idleTimer = null;
+      function armIdle(ms) {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(function () {
+          if (settled) return;
+          timedOut = true;
+          try { xhr.abort(); } catch (_) {}
+          finish({ retry: true, offset: null, shrink: !isFinalChunk, timeout: true, sentAny: sentAny, ms: Date.now() - started });
+        }, ms);
+      }
       function finish(result) {
         if (settled) return;
         settled = true;
+        if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
         activeXhrs.delete(xhr);
         if (it.xhr === xhr) it.xhr = null;
         resolve(result);
       }
+      armIdle(CHUNK_IDLE_TIMEOUT_MS);
       xhr.upload.onloadstart = function () {
+        armIdle(CHUNK_IDLE_TIMEOUT_MS);
         if (offset === 0 && it.sentBytes === 0) updateItemUi(it, t('startingUpload'));
       };
       xhr.upload.onprogress = function (event) {
+        armIdle(CHUNK_IDLE_TIMEOUT_MS);
         if (!event.lengthComputable) return;
         if (event.loaded > 0) sentAny = true; // the request body actually started flowing
+        if (event.loaded >= event.total) armIdle(UPLOAD_TIMEOUT_MS);
         var sent = offset + event.loaded; it.sentBytes = sent;
         if (it.progress) { it.progress.max = Math.max(1, it.upSize); it.progress.value = Math.min(it.upSize, sent); }
         if (it.meta) {
@@ -5847,20 +5893,31 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
         }
         updateGlobalProgress();
       };
+      xhr.upload.onload = function () { armIdle(UPLOAD_TIMEOUT_MS); };
       xhr.onabort = function () {
+        if (timedOut) return;
         if (paused || it.state === 'removed') return finish({ paused: paused, cancelled: it.state === 'removed' });
         finish({ retry: true, offset: null, shrink: true });
       };
-      xhr.onerror = function () { finish({ retry: true, offset: null, shrink: offset === 0, netError: true, sentAny: sentAny, ms: Date.now() - started }); };
-      xhr.ontimeout = function () { finish({ retry: true, offset: null, shrink: true, timeout: true, sentAny: sentAny, ms: Date.now() - started }); };
+      xhr.onerror = function () { finish({ retry: true, offset: null, shrink: true, netError: true, sentAny: sentAny, ms: Date.now() - started }); };
+      xhr.ontimeout = function () { finish({ retry: true, offset: null, shrink: !isFinalChunk, timeout: true, sentAny: sentAny, ms: Date.now() - started }); };
       xhr.onload = function () {
         if (xhr.status >= 200 && xhr.status < 300) {
           var response = null; try { response = JSON.parse(xhr.responseText); } catch (_) {}
+          if (xhr.status === 202 && response && (response.pending || response.finalizing)) {
+            return finish({ pending: true });
+          }
           return finish({ done: true, response: response });
         }
-        var code = '', serverOffset = null;
-        try { var body = JSON.parse(xhr.responseText) || {}; code = body.error || ''; if (body.offset != null) serverOffset = body.offset; } catch (_) {}
+        var code = '', serverOffset = null, bodyRetryAfter = 0;
+        try {
+          var body = JSON.parse(xhr.responseText) || {};
+          code = body.error || '';
+          if (body.offset != null) serverOffset = Number(body.offset);
+          if (body.retryAfter != null) bodyRetryAfter = Number(body.retryAfter) || 0;
+        } catch (_) {}
         if (xhr.status === 409) {
+          if (FATAL.indexOf(code) !== -1) return finish({ fatal: true, code: code });
           if (serverOffset != null && serverOffset > offset) return finish({ progress: true, offset: serverOffset });
           return finish({ retry: true, offset: serverOffset, status: 409, serverCode: code });
         }
@@ -5872,15 +5929,16 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
         // spending the retry budget, so a large upload (hundreds of blocks) survives.
         if (xhr.status === 429) {
           var ra = parseInt(xhr.getResponseHeader('Retry-After'), 10);
-          return finish({ retry: true, offset: serverOffset, rateLimited: true, retryAfter: ra > 0 ? ra : 0, status: 429, serverCode: code });
+          var retrySec = ra > 0 ? ra : (bodyRetryAfter > 0 ? bodyRetryAfter : 0);
+          return finish({ retry: true, offset: serverOffset, rateLimited: true, retryAfter: retrySec, status: 429, serverCode: code });
         }
         // A proxy commonly answers 413 before reading the body. Reduce the next
         // request below its body limit instead of retrying the same block forever.
         if (xhr.status === 413) return finish({ retry: true, offset: serverOffset, shrink: true, proxyLimit: true, status: 413, serverCode: code });
-        finish({ retry: true, offset: serverOffset, shrink: offset === 0 && xhr.status >= 500, status: xhr.status, serverCode: code });
+        finish({ retry: true, offset: serverOffset, shrink: xhr.status >= 500, status: xhr.status, serverCode: code });
       };
       try { xhr.send(blob.slice(offset, end)); }
-      catch (_) { finish({ retry: true, offset: null, shrink: offset === 0, netError: true, sentAny: false, ms: Date.now() - started }); }
+      catch (_) { finish({ retry: true, offset: null, shrink: true, netError: true, sentAny: false, ms: Date.now() - started }); }
     });
   }
   function waitUntilOnline() {
@@ -6019,6 +6077,18 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
     networkActiveTransfers = Math.max(0, networkActiveTransfers - 1); renderNetworkDashboard();
   }
 
+  var fgLeaseLastAt = 0;
+  function touchForegroundLease(force) {
+    var now = Date.now();
+    if (!force && now - fgLeaseLastAt < 10000) return;
+    fgLeaseLastAt = now;
+    metaSet('fgActiveTransferAt', now).catch(function () {});
+  }
+  function clearForegroundLease() {
+    fgLeaseLastAt = 0;
+    metaSet('fgActiveTransferAt', 0).catch(function () {});
+  }
+
   async function uploadOne(it) {
     if (it.state === 'removed' || it.state === 'done') return true;
     try { await prepareUpload(it); }
@@ -6029,7 +6099,13 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       await persistItem(it, false); return false;
     }
     it.prepareProgress = 0;
-    var offset = await getOffset(it.snapshot, it.uploadId);
+    var startStatus = await getUploadStatus(it.snapshot, it.uploadId);
+    if (startStatus.ok && startStatus.complete) {
+      it.sendStartAt = Date.now(); it.sendStartBytes = it.upSize;
+      await finishItem(it, startStatus.response);
+      return true;
+    }
+    var offset = startStatus.ok && startStatus.offset != null ? startStatus.offset : 0;
     offset = Math.min(offset, it.upSize); it.sentBytes = offset; it.lastServerOffset=offset; if(offset>0){it.recoveryAttempts=Math.max(0,Number(it.recoveryAttempts)||0)+1;it.recoveredAt=Date.now();it.recoveryReason='server-offset';}
     if (offset === 0 && !it.preparedEncrypted) {
       var dedupe = await tryServerDedup(it);
@@ -6048,7 +6124,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
     if (!it.chunkSize) it.chunkSize = Math.min(FIRST_CHUNK, initialChunkSize());
     it.chunkCeil = Math.max(MIN_CHUNK, it.chunkCeil || initialChunkSize());
     it.sendStartAt = Date.now(); it.sendStartBytes = offset; // baseline for the per-file average rate
-    var failures = 0;
+    var failures = 0, totalFailures = 0, rateLimitRetries = 0;
     while (it.state !== 'removed') {
       await waitUntilResumed();
       if (!navigator.onLine) {
@@ -6057,6 +6133,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       if (!wifiOk(it)) {
         it.state = 'waiting-network'; updateItemUi(it, t('waitingWifi')); schedulePersistItem(it); await waitUntilWifi(it); continue;
       }
+      touchForegroundLease(false);
       it.state = 'sending'; updateItemUi(it, offset ? Math.round((offset / Math.max(1, it.upSize)) * 100) + '%' : t('startingUpload'));
       await acquireAdaptiveTransferSlot();
       var result;
@@ -6064,11 +6141,37 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       finally { releaseAdaptiveTransferSlot(); }
       if (result.cancelled) return false;
       if (result.paused) { it.state = 'paused'; updateItemUi(it, t('paused')); await persistItem(it, false); continue; }
+      if (result.pending) {
+        updateItemUi(it, t('finalizing') || 'Finalizing…');
+        var pollStart = Date.now(), pollMisses = 0;
+        while (it.state !== 'removed' && Date.now() - pollStart < 30 * 60 * 1000) {
+          touchForegroundLease(false);
+          await sleep(2000);
+          var fSt = await getUploadStatus(it.snapshot, it.uploadId);
+          if (!fSt.ok) { pollMisses++; if (pollMisses > 30) break; continue; }
+          pollMisses = 0;
+          if (fSt.complete) { await finishItem(it, fSt.response); return true; }
+          if (fSt.finalizing) continue;
+          if (fSt.failed) {
+            if (FATAL.indexOf(fSt.error) !== -1 || fSt.status === 401 || fSt.status === 403 || fSt.status === 415 || fSt.status === 422) {
+              it.state = 'error'; it.resumeOnOpen = false; it.backgroundReady = false; it.errorCode = fSt.error || 'write-error';
+              updateItemUi(it, reasonText(it.errorCode), 'err');
+              recordTransferError(it, { badge: 'HTTP', hint: reasonText(it.errorCode), code: it.errorCode });
+              await persistItem(it, false); return false;
+            }
+            break;
+          }
+          offset = Math.min(fSt.offset || 0, it.upSize);
+          break;
+        }
+        continue;
+      }
       if (result.done) { await finishItem(it, result.response); return true; }
       if (result.progress) {
-        offset = Math.min(result.offset, it.upSize); it.sentBytes = offset; failures = 0; it.lastFail = null; it.lastHint = null;
+        offset = Math.min(result.offset, it.upSize); it.sentBytes = offset; failures = 0; totalFailures = 0; rateLimitRetries = 0; it.lastFail = null; it.lastHint = null;
         // A block went through: grow toward the device-ideal size for throughput.
         if (it.chunkSize < it.chunkCeil) it.chunkSize = Math.min(it.chunkCeil, it.chunkSize * 2);
+        touchForegroundLease(false);
         schedulePersistItem(it); updateGlobalProgress(); continue;
       }
       if (result.fatal) {
@@ -6079,18 +6182,24 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       if (result.rateLimited) {
         // Not a transfer failure: the server/proxy asked us to slow down. Wait it out
         // (Retry-After when given, else a short back-off) and retry the same block —
-        // without spending the failure budget or shrinking the chunk. A big upload
-        // needs hundreds of requests and must not die just for pacing.
+        // without shrinking the chunk, bounded by a generous cap so a hard block cannot spin forever.
+        rateLimitRetries++;
+        if (rateLimitRetries > 20) {
+          it.state = 'error'; it.resumeOnOpen = false; it.backgroundReady = false; it.errorCode = 'rate-limited';
+          updateItemUi(it, t('diagRateLimited'), 'err');
+          recordTransferError(it, { badge: 'HTTP 429', hint: t('diagRateLimited'), code: 'rate-limited' });
+          await persistItem(it, false); return false;
+        }
         it.state = 'waiting-network'; updateItemUi(it, t('rateLimited'));
         if (result.offset != null) { offset = Math.min(Math.max(0, result.offset), it.upSize); it.sentBytes = offset; }
         schedulePersistItem(it);
         networkRetryCount++; networkLastRetryAt = Date.now();
-        recordNetworkIncident(it, { code:'rate-limited', badge:'HTTP 429', hint:t('rateLimited'), attempt:Math.max(1, failures + 1) });
+        recordNetworkIncident(it, { code:'rate-limited', badge:'HTTP 429', hint:t('rateLimited'), attempt:rateLimitRetries });
         updateAdaptiveNetwork(globalRate && globalRate.ema || 0); renderNetworkDashboard();
         await sleep(Math.min(60000, Math.max(2000, (result.retryAfter || 5) * 1000)));
         continue;
       }
-      failures++; networkRetryCount++; networkLastRetryAt = Date.now(); renderNetworkDashboard();
+      failures++; totalFailures++; networkRetryCount++; networkLastRetryAt = Date.now(); renderNetworkDashboard();
       // Record why this block failed: a short badge for the live status line and a
       // precise sentence for the final give-up message. Both make a stalled upload
       // diagnosable on a phone without dev tools.
@@ -6107,7 +6216,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
         else if (reachable) { it.lastFail = t('diagBadgePostBlock'); it.lastHint = t('diagPostBlocked'); }
         else { it.lastHint = t('diagNoConnect'); }
       }
-      recordNetworkIncident(it, { code: result.timeout ? 'timeout' : result.netError ? 'network-error' : result.status ? 'http-' + result.status : 'retry', badge:it.lastFail || '', hint:it.lastHint || '', attempt:failures });
+      recordNetworkIncident(it, { code: result.timeout ? 'timeout' : result.netError ? 'network-error' : result.status ? 'http-' + result.status : 'retry', badge:it.lastFail || '', hint:it.lastHint || '', attempt:totalFailures });
       updateAdaptiveNetwork(globalRate && globalRate.ema || 0);
       var stall = function () {
         it.state = 'error'; it.resumeOnOpen = false; it.backgroundReady = false; it.errorCode = 'upload-stalled';
@@ -6117,7 +6226,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
         recordTransferError(it, { badge: it.lastFail || '', hint: it.lastHint || '', code: 'upload-stalled' });
       };
       var currentChunk = Math.max(MIN_CHUNK, it.chunkSize || initialChunkSize());
-      if (result.shrink || (offset === 0 && failures >= 2)) {
+      if (result.shrink || failures >= 2) {
         var smaller = nextSmallerChunk(currentChunk);
         if (smaller < currentChunk) {
           it.chunkSize = smaller;
@@ -6128,12 +6237,18 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
           stall(); await persistItem(it, false); return false;
         }
       }
-      if (failures >= MAX_RECOVERABLE_FAILURES && currentChunk <= MIN_CHUNK) {
+      if (failures >= MAX_RECOVERABLE_FAILURES || totalFailures >= MAX_RECOVERABLE_FAILURES + 4) {
         stall(); await persistItem(it, false); return false;
       }
       it.state = navigator.onLine ? 'sending' : 'waiting-network';
       updateItemUi(it, navigator.onLine ? (t('restoring') + (it.lastFail ? ' · ' + it.lastFail : '')) : t('waitingNetwork'));
-      offset = result.offset != null ? Math.max(0, result.offset) : await getOffset(it.snapshot, it.uploadId);
+      if (result.offset != null) {
+        offset = Math.max(0, result.offset);
+      } else {
+        var st = await getUploadStatus(it.snapshot, it.uploadId);
+        if (st.ok && st.complete) { await finishItem(it, st.response); return true; }
+        if (st.ok && st.offset != null) offset = Math.max(0, st.offset);
+      }
       if (offset > it.upSize) offset = it.upSize;
       it.sentBytes = offset; schedulePersistItem(it);
       if (!navigator.onLine) await waitUntilOnline();
@@ -6442,7 +6557,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
     candidates = preparedCandidates;
     if (!candidates.length) { renderQueue(); updateSendBtn(); return; }
     if (candidates.some(function (it) { return it.backgroundReady; })) registerBackgroundSync();
-    sending = true; paused = false; batch = candidates; batchTotal = candidates.reduce(function (sum, it) { return sum + (it.upSize || it.size || 0); }, 0);
+    sending = true; window.__dxTransferActive = true; touchForegroundLease(true); paused = false; batch = candidates; batchTotal = candidates.reduce(function (sum, it) { return sum + (it.upSize || it.size || 0); }, 0);
     startBatchClock();
     globalRate = {}; networkRetryCount = 0; networkRateSamples = []; networkLastSampleAt = 0; networkAdaptiveState = 'auto'; networkSlowSince = 0; networkGoodSince = 0; networkLastRetryAt = 0;
     candidates.forEach(function (it) { it.rate = {}; if (networkRecommendedChunk > 0) it.chunkCeil = Math.max(MIN_CHUNK, networkRecommendedChunk); }); // fresh smoothed-rate baselines for this batch
@@ -6475,7 +6590,8 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
     await rememberLastBatch(candidates, ok, fail);
     if (learned > 0) { avgRate = avgRate > 0 ? avgRate * 0.5 + learned * 0.5 : learned; try { localStorage.setItem('dx-pwa-avg-rate', String(Math.round(avgRate))); } catch (_) {} }
     stopBatchClock();
-    sending = false; paused = false; networkConfiguredConcurrency = 0; networkAdaptiveConcurrencyLimit = 0; networkAdaptiveState = 'auto'; networkActiveTransfers = 0; batch = []; batchTotal = 0; batchSnapshot = null; setDestinationLocked(false);
+    sending = false; window.__dxTransferActive = false; clearForegroundLease(); paused = false; networkConfiguredConcurrency = 0; networkAdaptiveConcurrencyLimit = 0; networkAdaptiveState = 'auto'; networkActiveTransfers = 0; batch = []; batchTotal = 0; batchSnapshot = null; setDestinationLocked(false);
+    rememberSessionActivity();
     clearTransferNotification();
     await showBatchCompletionNotification(ok, fail, lastBatchSummary);
     if (!($('keep-awake') && $('keep-awake').checked)) releaseWake();
@@ -6491,6 +6607,10 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
     }
     // Optionally tidy the completed rows away after a short delay.
     if (!fail && $('auto-clear-done') && $('auto-clear-done').checked) setTimeout(function () { if (!sending) clearDone(); }, 6000);
+    if (pendingReloadAfterUpload || window.__dxPendingReload) {
+      pendingReloadAfterUpload = false; window.__dxPendingReload = false;
+      setTimeout(function () { if (!hasActiveUploads()) refreshToNewVersion(); }, 500);
+    }
   }
   function updateGlobalProgress() {
     var source = batch.length ? batch : items.filter(function (it) { return it.state !== 'done' && it.state !== 'removed'; });
@@ -7432,6 +7552,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
         type:it.type || it.file.type,
         maxBytes:policy.maxFileMB * 1024 * 1024,
         scanOcr:policy.scanOcr,
+        skipOversizedMedia:policy.skipOversizedMedia === true,
         ocrImage:policy.scanOcr ? recognizeOcrImage : null,
         extractPdfText:pwaDlpPdfText,
         maxZipEntries:60,
@@ -9282,9 +9403,15 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
       return false;
     }
   }
+  var pendingReloadAfterUpload = false;
+  function hasActiveUploads() {
+    if (sending || (activeXhrs && activeXhrs.size > 0)) return true;
+    return items.some(function (it) { return it && (it.state === 'sending' || it.state === 'preparing'); });
+  }
   function checkSessionAutoLock() {
     var minutes = autoLockMinutes();
     if (!minutes || document.visibilityState === 'hidden' || autoLockInProgress || logoutInProgress) return;
+    if (hasActiveUploads()) { rememberSessionActivity(); return; }
     if (Date.now() - lastSessionActivityAt >= minutes * 60000) lockSessionAutomatically('idle');
   }
   function startSessionAutoLock() {
@@ -9547,6 +9674,10 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
   // One-time reload onto the new shell. Guarded so the several signals below can all
   // call it without reloading twice.
   function refreshToNewVersion() {
+    if (hasActiveUploads()) {
+      pendingReloadAfterUpload = true;
+      return;
+    }
     if (swRefreshing) return; swRefreshing = true;
     try { location.reload(); } catch (_) { location.href = location.href; }
   }
@@ -9595,7 +9726,7 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
   function registerServiceWorker() {
     if (!navigator.serviceWorker || typeof navigator.serviceWorker.register !== 'function') return;
     navigator.serviceWorker.addEventListener('controllerchange', refreshToNewVersion);
-    var registrationPromise = navigator.serviceWorker.register('/direct-xfer-pwa-sw.js?v=501', { scope: '/app/' }).then(function (reg) {
+    var registrationPromise = navigator.serviceWorker.register('/direct-xfer-pwa-sw.js?v=502', { scope: '/app/' }).then(function (reg) {
       swReg = reg;
       navigator.serviceWorker.ready.then(function () {
         swReadyForInstall = true;
@@ -10539,7 +10670,10 @@ Object.assign(STRINGS.fr, { imgVersionHistory:'Historique des modifications', im
         if ((k.indexOf('dx-') === 0 || k === 'dx_sender') && settings[k] != null) { try { localStorage.setItem(k, String(settings[k])); } catch (_) {} }
       });
       toast(t('settingsImported'), 'ok');
-      setTimeout(function () { location.reload(); }, 800); // reload so every control re-reads its value cleanly
+      setTimeout(function () {
+        if (hasActiveUploads()) { pendingReloadAfterUpload = true; return; }
+        location.reload();
+      }, 800); // reload so every control re-reads its value cleanly
     } catch (_) { toast(t('settingsImportFail'), 'err'); }
   }
 

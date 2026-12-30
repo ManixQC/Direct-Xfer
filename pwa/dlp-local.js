@@ -133,11 +133,33 @@
     var ab = await blob.arrayBuffer();
     return new TextDecoder('utf-8', { fatal:false }).decode(new Uint8Array(ab));
   }
-  async function inflateRaw(bytes) {
+  var OVERSIZED_BINARY_MEDIA_EXTS = new Set([
+    'mp4','mkv','mov','avi','webm','m4v','wmv','flv','mpg','mpeg','mxf','ts','m2ts',
+    'mp3','aac','m4a','flac','ogg','oga','ogv','opus','wav','aiff',
+    'iso','dmg','img','vmdk','qcow2','vhd','vhdx','raw','cr2','cr3','nef','arw','dng','psd','ai',
+  ]);
+  async function inflateRaw(bytes, maxOutBytes) {
     if (typeof DecompressionStream !== 'function') return null;
+    var cap = Math.max(65536, Number(maxOutBytes) || (2 * 1024 * 1024));
     try {
       var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      return new Uint8Array(await new Response(stream).arrayBuffer());
+      var reader = stream.getReader();
+      var chunks = [], total = 0;
+      while (true) {
+        var step = await reader.read();
+        if (step.done) break;
+        var val = step.value;
+        if (!val || !val.byteLength) continue;
+        total += val.byteLength;
+        if (total > cap) {
+          try { await reader.cancel(); } catch (_) {}
+          return null;
+        }
+        chunks.push(val);
+      }
+      var out = new Uint8Array(total), off = 0;
+      for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+      return out;
     } catch (_) { return null; }
   }
   function u16(dv, off) { return dv.getUint16(off, true); }
@@ -176,7 +198,7 @@
             if (local + 30 > bytes.length || u32(dv,local) !== 0x04034b50) throw new Error('zip-local-header');
             var ln = u16(dv,local + 26), lx = u16(dv,local + 28), dataStart = local + 30 + ln + lx;
             if (dataStart + csize > bytes.length) throw new Error('zip-data');
-            var raw = bytes.slice(dataStart, dataStart + csize), plain = method === 0 ? raw : await inflateRaw(raw);
+            var raw = bytes.slice(dataStart, dataStart + csize), plain = method === 0 ? raw : await inflateRaw(raw, Math.min(1024 * 1024, maxTextBytes - totalText + 65536));
             if (!plain) throw new Error('zip-decompress');
             if (likelyTextBytes(plain)) {
               var remain = maxTextBytes - totalText, piece = plain.slice(0, remain);
@@ -197,9 +219,14 @@
     var name = String(options.name || (file && file.name) || 'file'), type = String(options.type || (file && file.type) || '').toLowerCase();
     var size = Number(file && file.size) || 0, maxBytes = Math.max(1024 * 1024, Number(options.maxBytes) || 25 * 1024 * 1024);
     var findings = detectFindings(name, name), text = '', scanned = 0, skipped = 0, ocrErrors = 0, scanErrors = 0, incompleteEntries = 0, truncated = false;
-    if (!file || size > maxBytes) return summarize(findings, { filesSkipped:1, truncated:true });
-    scanned = 1;
     var ext = extOf(name);
+    if (!file || size > maxBytes) {
+      if (file && options.skipOversizedMedia === true && OVERSIZED_BINARY_MEDIA_EXTS.has(ext)) {
+        return summarize(findings, { filesScanned:1, filesSkipped:0, truncated:false });
+      }
+      return summarize(findings, { filesSkipped:1, truncated:true });
+    }
+    scanned = 1;
     try {
       if (type === 'application/pdf' || ext === 'pdf') {
         if (typeof options.extractPdfText === 'function') {

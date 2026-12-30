@@ -3,7 +3,7 @@
  * Shell versioning + network-aware updates. Upload/API requests are never cached.
  * Web Share Target batches are isolated so simultaneous shares cannot overwrite one another.
  */
-var VERSION = '2026.10.13-pwa521';
+var VERSION = '2026.12.30-pwa522';
 var SHELL_CACHE = 'dx-pwa-shell-' + VERSION;
 var RUNTIME_CACHE = 'dx-pwa-runtime-' + VERSION;
 var SHARE_CACHE = 'dx-share-v2';
@@ -13,17 +13,17 @@ var SHARE_CACHE = 'dx-share-v2';
 var SHELL = [
   '/app/launch',
   '/direct-xfer-pwa-shell.html',
-  '/app/app.css?v=501',
-  '/app/theme-init.js?v=501',
-  '/app/admin-advanced.js?v=501',
-  '/app/admin-audit-connectors.js?v=501',
-  '/server-health-dashboard.css?v=501',
-  '/server-health-dashboard.js?v=501',
+  '/app/app.css?v=502',
+  '/app/theme-init.js?v=502',
+  '/app/admin-advanced.js?v=502',
+  '/app/admin-audit-connectors.js?v=502',
+  '/server-health-dashboard.css?v=502',
+  '/server-health-dashboard.js?v=502',
   '/app/login-vault.js?v=269',
   '/app/dlp-local.js?v=270',
   '/download-resume.js?v=269',
-  '/app/app.js?v=501',
-  '/app/mobile-intelligence.js?v=501',
+  '/app/app.js?v=502',
+  '/app/mobile-intelligence.js?v=502',
   '/direct-xfer-pwa.webmanifest',
   '/direct-xfer-pwa-en.webmanifest',
   '/direct-xfer-pwa-es.webmanifest',
@@ -132,13 +132,28 @@ var BG_DB_VERSION = 7;
 var BG_QUEUE_STORE = 'queue';
 var BG_META_STORE = 'meta';
 var BG_OPFS_DIR = 'durable-transfers-v1';
-var BG_CHUNK = 768 * 1024;
+var BG_CHUNK = 2 * 1024 * 1024;
+var BG_MIN_CHUNK = 256 * 1024;
 var BG_TIMEOUT_MS = 4 * 60 * 1000;
+var BG_PROGRESS_THROTTLE_MS = 1500;
+var BG_FG_LEASE_MS = 45000;
 var RESUME_PROMPT = {
   fr: { body: 'Des transferts sont en attente.', complete: '{n} transfert(s) terminé(s) en arrière-plan.', failed: '{n} transfert(s) nécessite(nt) votre attention.', transferTitle: 'Direct-Xfer · Transfert' },
   en: { body: 'Transfers are waiting.', complete: '{n} transfer(s) completed in the background.', failed: '{n} transfer(s) need your attention.', transferTitle: 'Direct-Xfer · Transfer' },
   es: { body: 'Hay transferencias en espera.', complete: '{n} transferencia(s) completada(s) en segundo plano.', failed: '{n} transferencia(s) requiere(n) atención.', transferTitle: 'Direct-Xfer · Transferencia' }
 };
+function bgSleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+function bgParseRetryAfterMs(response, body) {
+  var bodySec = Number(body && body.retryAfter);
+  if (isFinite(bodySec) && bodySec > 0) return Math.min(60000, Math.max(500, Math.round(bodySec * 1000)));
+  var header = response && response.headers && typeof response.headers.get === 'function' ? response.headers.get('Retry-After') : null;
+  if (!header) return 0;
+  var trimmed = String(header).trim();
+  if (/^\d+$/.test(trimmed)) return Math.min(60000, Math.max(500, parseInt(trimmed, 10) * 1000));
+  var dt = Date.parse(trimmed);
+  if (isFinite(dt)) return Math.min(60000, Math.max(500, dt - Date.now()));
+  return 0;
+}
 function swLang() {
   return caches.open(RUNTIME_CACHE)
     .then(function (cache) { return cache.match('/app/__lang'); })
@@ -239,7 +254,10 @@ function bgUploadUrl(record, offset) {
   if (record.contentHash) qs += '&sha256=' + encodeURIComponent(record.contentHash);
   return '/u/' + encodeURIComponent(snap.token) + '/upload' + qs;
 }
-function bgFatalStatus(status) { return [400, 401, 403, 404, 410, 413, 415, 422].indexOf(Number(status)) !== -1; }
+// 413 is intentionally omitted from bgFatalStatus: reverse proxies commonly
+// reject chunks with 413 before reaching Node, so bgUploadOne shrinks chunkSize
+// down to BG_MIN_CHUNK before treating 413 as fatal.
+function bgFatalStatus(status) { return [400, 401, 403, 404, 410, 415, 422].indexOf(Number(status)) !== -1; }
 async function bgMarkFatal(db, record, code) {
   record.state = 'error'; record.errorCode = code || 'background-upload'; record.backgroundReady = false; record.resumeOnOpen = false;
   record.backgroundFailedAt = Date.now(); record.lastCheckpointAt=Date.now(); record.recoveryReason=code || 'background-upload'; record.recoveryAttempts=Math.max(0,Number(record.recoveryAttempts)||0)+1;
@@ -270,27 +288,59 @@ async function bgUploadOne(db, record, notifyProgress, notifyLang, aggregate) {
   catch (_) { return bgMarkFatal(db, record, 'background-payload-missing'); }
   if (!blob || Number(blob.size) !== uploadSize) return bgMarkFatal(db, record, 'background-payload-missing');
   var statusUrl = '/u/' + encodeURIComponent(snap.token) + '/upload-status?id=' + encodeURIComponent(record.uploadId);
-  var statusResponse;
-  try { statusResponse = await bgFetch(statusUrl, { credentials: 'include', cache: 'no-store' }, 20000); }
-  catch (_) { throw new Error('background-network'); }
-  if (!statusResponse.ok) {
-    if (bgFatalStatus(statusResponse.status)) return bgMarkFatal(db, record, statusResponse.status === 401 ? 'locked' : 'revoked');
-    throw new Error('background-status-' + statusResponse.status);
+  async function fetchStatus() {
+    var r;
+    try { r = await bgFetch(statusUrl, { credentials: 'include', cache: 'no-store' }, 20000); }
+    catch (_) { return { ok: false, network: true }; }
+    if (!r.ok) return { ok: false, status: r.status };
+    var data = await r.json().catch(function () { return {}; });
+    return {
+      ok: true,
+      complete: data.complete === true,
+      finalizing: data.finalizing === true,
+      failed: data.failed === true,
+      error: data.error || '',
+      status: data.status || 0,
+      offset: Math.min(uploadSize, Math.max(0, Number(data.offset) || 0)),
+      response: data.response || null
+    };
   }
-  var statusBody = await statusResponse.json().catch(function () { return {}; });
+  async function waitForBgFinalization() {
+    for (var poll = 0; poll < 30; poll++) {
+      await bgSleep(2000);
+      var st = await fetchStatus();
+      if (!st.ok) continue;
+      if (st.complete) return bgMarkComplete(db, record, st.response || { ok: true, complete: true });
+      if (st.finalizing) continue;
+      if (st.failed) {
+        if (bgFatalStatus(st.status)) return bgMarkFatal(db, record, String(st.error || ('http-' + st.status)));
+        throw new Error('background-finalize-' + (st.error || 'failed'));
+      }
+      throw new Error('background-retry-finalize');
+    }
+    throw new Error('background-finalizing');
+  }
+  var initialStatus = await fetchStatus();
+  if (!initialStatus.ok) {
+    if (initialStatus.status && bgFatalStatus(initialStatus.status)) return bgMarkFatal(db, record, initialStatus.status === 401 ? 'locked' : 'revoked');
+    throw new Error(initialStatus.network ? 'background-network' : ('background-status-' + initialStatus.status));
+  }
   // The server remembers recently-completed upload ids. This closes the classic
   // lost-final-response hole: once the destination file has been committed, a
   // retry must acknowledge it instead of starting the same file again at offset 0.
-  if (statusBody.complete === true) return bgMarkComplete(db, record, statusBody.response || { ok: true, complete: true });
-  var offset = Math.min(uploadSize, Math.max(0, Number(statusBody.offset) || 0));
+  if (initialStatus.complete) return bgMarkComplete(db, record, initialStatus.response || { ok: true, complete: true });
+  if (initialStatus.finalizing) return waitForBgFinalization();
+  var offset = initialStatus.offset;
+  var chunkSize = BG_CHUNK;
+  var lastProgressSaveAt = Date.now();
   await notifyOffset(offset);
-  var failures = 0;
+  var failures = 0, rateRetries = 0;
   while (offset < uploadSize) {
     // Re-evaluate the transport before every block. If Android roams from Wi-Fi
     // to cellular while the PWA is closed, stop after the current completed block
     // instead of finishing the rest of a large Wi-Fi-only file on mobile data.
     if (!bgWifiAllowed(record)) throw new Error('background-wifi-required');
-    var end = Math.min(uploadSize, offset + BG_CHUNK), response;
+    var end = Math.min(uploadSize, offset + chunkSize), response;
     try {
       response = await bgFetch(bgUploadUrl(record, offset), {
         method: 'POST', credentials: 'include', cache: 'no-store',
@@ -299,19 +349,70 @@ async function bgUploadOne(db, record, notifyProgress, notifyLang, aggregate) {
       }, BG_TIMEOUT_MS);
     } catch (_) {
       failures++;
-      if (failures >= 3) throw new Error('background-network');
+      if (failures >= 4) throw new Error('background-network');
+      await bgSleep(Math.min(5000, 700 * failures));
+      var netSync = await fetchStatus();
+      if (netSync.ok && netSync.complete) return bgMarkComplete(db, record, netSync.response || { ok: true, complete: true });
+      if (netSync.ok && netSync.finalizing) return waitForBgFinalization();
+      if (netSync.ok) offset = netSync.offset;
       continue;
     }
     var body = await response.clone().json().catch(function () { return {}; });
+    if (response.status === 202 && (body.pending || body.finalizing)) return waitForBgFinalization();
     if (response.ok) return bgMarkComplete(db, record, body);
-    if (response.status === 409 && Number(body.offset) >= 0) {
-      var next = Math.min(uploadSize, Math.max(0, Number(body.offset)));
-      if (next > offset) { offset = next; failures = 0; record.sentBytes = offset; record.lastServerOffset=offset; record.lastCheckpointAt=Date.now(); await bgQueuePut(db, record); await notifyOffset(offset); continue; }
+    if (response.status === 413) {
+      if (body.error === 'file-too-large' || body.error === 'too-large') return bgMarkFatal(db, record, String(body.error));
+      if (chunkSize > BG_MIN_CHUNK) {
+        chunkSize = Math.max(BG_MIN_CHUNK, Math.floor(chunkSize / 2));
+        continue;
+      }
+      return bgMarkFatal(db, record, String(body.error || 'http-413'));
+    }
+    if (response.status === 409) {
+      if (['upload-id-conflict', 'hash-mismatch', 'duplicate'].indexOf(String(body.error || '')) !== -1) {
+        return bgMarkFatal(db, record, String(body.error));
+      }
+      if (body.offset != null && Number(body.offset) >= 0) {
+        var next = Math.min(uploadSize, Math.max(0, Number(body.offset)));
+        if (next > offset) {
+          offset = next; failures = 0; rateRetries = 0;
+          record.sentBytes = offset; record.lastServerOffset = offset;
+          var now = Date.now();
+          if (now - lastProgressSaveAt >= BG_PROGRESS_THROTTLE_MS || offset >= uploadSize) {
+            lastProgressSaveAt = now;
+            record.lastCheckpointAt = now;
+            await bgQueuePut(db, record);
+            await notifyOffset(offset);
+          }
+          continue;
+        }
+        // Downward or equal offset mismatch: resync and wait briefly before retrying.
+        if (next < offset) offset = next;
+      }
       failures++;
-      if (failures >= 3) throw new Error('background-busy');
+      if (failures >= 4) throw new Error('background-busy');
+      await bgSleep(Math.min(5000, 700 * failures));
+      var conflictSync = await fetchStatus();
+      if (conflictSync.ok && conflictSync.complete) return bgMarkComplete(db, record, conflictSync.response || { ok: true, complete: true });
+      if (conflictSync.ok) offset = conflictSync.offset;
       continue;
     }
-    if (response.status === 429 || response.status >= 500) throw new Error('background-retry-' + response.status);
+    if (response.status === 429) {
+      var retryWaitMs = bgParseRetryAfterMs(response, body) || 3000;
+      rateRetries++;
+      if (rateRetries <= 3 && retryWaitMs <= 15000) {
+        await bgSleep(retryWaitMs);
+        continue;
+      }
+      throw new Error('background-retry-429');
+    }
+    if (response.status >= 500) {
+      failures++;
+      if (failures >= 3) throw new Error('background-retry-' + response.status);
+      if (chunkSize > BG_MIN_CHUNK) chunkSize = Math.max(BG_MIN_CHUNK, Math.floor(chunkSize / 2));
+      await bgSleep(Math.min(5000, 800 * failures));
+      continue;
+    }
     if (bgFatalStatus(response.status)) return bgMarkFatal(db, record, String(body.error || ('http-' + response.status)));
     throw new Error('background-http-' + response.status);
   }
@@ -331,10 +432,19 @@ async function bgUploadOne(db, record, notifyProgress, notifyLang, aggregate) {
   if (bgFatalStatus(finalResponse.status)) return bgMarkFatal(db, record, String(finalBody.error || ('http-' + finalResponse.status)));
   throw new Error('background-finalize-' + finalResponse.status);
 }
-async function runBackgroundUploads() {
+async function runBackgroundUploads(hasAnyWindowClients) {
   var db = await bgOpenDb(), records;
   try { records = await bgQueueAll(db); }
   catch (e) { try { db.close(); } catch (_) {} throw e; }
+  // If a hidden (but unfrozen) page tab still holds a fresh foreground transfer
+  // lease, defer background uploads so the SW never races with live page XHRs.
+  if (hasAnyWindowClients) {
+    var fgLeaseAt = Number(await bgMetaGet(db, 'fgActiveTransferAt', 0)) || 0;
+    if (fgLeaseAt > 0 && Date.now() - fgLeaseAt < BG_FG_LEASE_MS) {
+      try { db.close(); } catch (_) {}
+      return { completed: 0, failed: 0, retry: true, pending: 1, deferredToForeground: true };
+    }
+  }
   var eligible = records.filter(function (r) { return r && r.backgroundReady === true && r.resumeOnOpen && ['waiting', 'waiting-network', 'sending'].indexOf(r.state) !== -1; });
   var transportable = eligible.filter(bgWifiAllowed);
   var completed = 0, failed = 0, retry = transportable.length !== eligible.length, completedBytes = 0;
@@ -388,7 +498,7 @@ function resumePendingUploads(reason) {
       return { delegated: true };
     }
     var result;
-    try { result = await runBackgroundUploads(); }
+    try { result = await runBackgroundUploads(Boolean(clients && clients.length)); }
     catch (_) { result = { completed: 0, failed: 0, retry: true, pending: 0 }; }
     await notifyBackgroundResult(result);
     // Rejecting the one-shot sync asks supporting browsers to retry it later. A

@@ -51,7 +51,7 @@ test('share route module registers the complete extracted route surface without 
   });
   attachAdminShareCoreRoutes(deps);
   attachAdminShareRoutes(deps);
-  assert.equal(registrations.length, 63);
+  assert.equal(registrations.length, 64);
   assert.equal(new Set(registrations).size, registrations.length);
   assert.ok(registrations.includes('GET /shares'));
   assert.ok(registrations.includes('GET /history'));
@@ -59,6 +59,7 @@ test('share route module registers the complete extracted route surface without 
   assert.ok(registrations.includes('DELETE /shares/:id'));
   assert.ok(registrations.includes('POST /collab'));
   assert.ok(registrations.includes('GET /qr'));
+  assert.ok(registrations.includes('GET /enc-share/status'));
 });
 
 test('server.js remains below one MiB after share-route extraction', () => {

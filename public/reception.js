@@ -510,7 +510,7 @@
     if (code === 'infected') return t('infected');
     if (code === 'content-blocked') return t('blockedExec');
     if (code === 'sender-required') return t('senderReq');
-    if (code === 'revoked' || code === 'locked' || code === 'stopped') return t('blocked');
+    if (code === 'revoked' || code === 'locked' || code === 'stopped' || code === 'access-denied' || code === 'security-link-suspended') return t('blocked');
     return t('error');
   }
 
@@ -519,8 +519,46 @@
   // mtime) lets an interrupted transfer resume from the server-side offset,
   // even after a page reload. Ids match the server's /^[A-Za-z0-9_-]{6,64}$/.
   var LS_PREFIX = 'dxup:';
-  var RESUME_ATTEMPTS = 6; // network retries before giving up on a file
-  var CHUNK_SIZE = 8 * 1024 * 1024; // per-request upload chunk (bounded for proxies)
+  var LS_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+  var LS_MAX_KEYS = 200;
+  var RESUME_ATTEMPTS = 10; // consecutive retries without progress before giving up
+  var CHUNK_SIZE = 8 * 1024 * 1024; // initial per-request upload chunk (bounded for proxies)
+  var MIN_CHUNK_SIZE = 256 * 1024;
+  var CHUNK_TIMEOUT_MS = 180000;
+
+  function parseStoredUploadId(raw) {
+    if (!raw) return null;
+    var parts = String(raw).split('|');
+    var id = parts[0];
+    if (!/^[A-Za-z0-9_-]{6,64}$/.test(id)) return null;
+    var ts = parts.length > 1 ? Number(parts[1]) : 0;
+    return { id: id, ts: isFinite(ts) && ts > 0 ? ts : 0 };
+  }
+  function pruneUploadIds() {
+    try {
+      var now = Date.now(), entries = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(LS_PREFIX) !== 0) continue;
+        var parsed = parseStoredUploadId(localStorage.getItem(k));
+        if (!parsed || (parsed.ts > 0 && now - parsed.ts > LS_MAX_AGE_MS)) {
+          entries.push({ key: k, remove: true, ts: 0 });
+        } else {
+          entries.push({ key: k, remove: false, ts: parsed.ts });
+        }
+      }
+      var kept = [];
+      for (var j = 0; j < entries.length; j++) {
+        if (entries[j].remove) localStorage.removeItem(entries[j].key);
+        else kept.push(entries[j]);
+      }
+      if (kept.length > LS_MAX_KEYS) {
+        kept.sort(function (a, b) { return a.ts - b.ts; });
+        for (var m = 0; m < kept.length - LS_MAX_KEYS; m++) localStorage.removeItem(kept[m].key);
+      }
+    } catch (_) {}
+  }
+  pruneUploadIds();
 
   function lsKeyFor(it) {
     return LS_PREFIX + token + '|' + destinationPath(it.relPath) + '|' + it.file.size + '|' + (it.file.lastModified || 0) + '|' + (it.resumeFingerprint || 'nofp');
@@ -536,13 +574,15 @@
   function uploadIdFor(it) {
     var key = lsKeyFor(it);
     it.lsKey = key;
-    var id = null;
-    try { id = localStorage.getItem(key); } catch (_) {}
-    if (!id || !/^[A-Za-z0-9_-]{6,64}$/.test(id)) {
+    var parsed = null;
+    try { parsed = parseStoredUploadId(localStorage.getItem(key)); } catch (_) {}
+    var id = parsed && parsed.id;
+    if (!id) {
       id = genUploadId();
-      try { localStorage.setItem(key, id); } catch (_) {}
+      try { localStorage.setItem(key, id + '|' + Date.now()); } catch (_) {}
       it.resumeCandidate = false; // brand-new id → the server holds nothing for it yet
     } else {
+      try { localStorage.setItem(key, id + '|' + Date.now()); } catch (_) {}
       it.resumeCandidate = true; // a prior attempt (this session or before a reload) may have a .part
     }
     return id;
@@ -557,19 +597,63 @@
     return fetch('/u/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), {
       credentials: 'same-origin', cache: 'no-store',
     }).then(function (r) {
-      if (!r.ok) return { offset:0, complete:false, response:null };
+      if (!r.ok) return { ok: false, offset: null, complete: false, finalizing: false, failed: false, error: '', response: null };
       return r.json().then(function (d) {
-        return { offset:Math.max(0, Number(d && d.offset) || 0), complete:!!(d && d.complete), response:d && d.response ? d.response : null };
+        return {
+          ok: true,
+          offset: Math.max(0, Number(d && d.offset) || 0),
+          complete: !!(d && d.complete),
+          finalizing: !!(d && d.finalizing),
+          failed: !!(d && d.failed),
+          error: (d && d.error) || '',
+          status: (d && d.status) || 0,
+          response: d && d.response ? d.response : null,
+        };
       });
-    }).catch(function () { return { offset:0, complete:false, response:null }; });
+    }).catch(function () { return { ok: false, offset: null, complete: false, finalizing: false, failed: false, error: '', response: null }; });
   }
 
   // Fatal (non-resumable) server rejections: stop retrying and show the reason.
-  function isFatalCode(code) {
-    return code === 'ext-blocked' || code === 'ext-not-allowed' || code === 'file-too-large' ||
+  function isFatalCode(code, status) {
+    if (code === 'ext-blocked' || code === 'ext-not-allowed' || code === 'file-too-large' ||
       code === 'too-large' || code === 'quota-full' || code === 'storage-cap' || code === 'max-files' ||
       code === 'infected' || code === 'content-blocked' || code === 'sender-required' || code === 'hash-mismatch' || code === 'hash-failed' ||
-      code === 'revoked' || code === 'locked' || code === 'stopped';
+      code === 'duplicate' || code === 'access-denied' || code === 'upload-id-conflict' || code === 'security-link-suspended' ||
+      code === 'l3-independent-auth-required' || code === 'revoked' || code === 'locked' || code === 'stopped') {
+      return true;
+    }
+    return status === 401 || status === 403;
+  }
+
+  function parseRetryAfterMs(headerVal, bodyRetryAfter) {
+    var sec = Number(bodyRetryAfter);
+    if (isFinite(sec) && sec > 0) return Math.min(60000, Math.max(500, Math.round(sec * 1000)));
+    if (!headerVal) return 0;
+    var trimmed = String(headerVal).trim();
+    if (/^\d+$/.test(trimmed)) return Math.min(60000, Math.max(500, parseInt(trimmed, 10) * 1000));
+    var dt = Date.parse(trimmed);
+    if (isFinite(dt)) return Math.min(60000, Math.max(500, dt - Date.now()));
+    return 0;
+  }
+  function backoffDelayMs(attemptNum, retryAfterMs) {
+    var base = Math.min(30000, 800 * Math.pow(1.7, Math.max(0, attemptNum)));
+    var jittered = Math.round(base * (0.8 + Math.random() * 0.4));
+    return Math.min(60000, Math.max(jittered, retryAfterMs || 0));
+  }
+  function waitOnline(maxWaitMs) {
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('online', finish);
+        resolve();
+      }
+      var timer = setTimeout(finish, maxWaitMs || 60000);
+      if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', finish);
+    });
   }
 
   // --- End-to-end encryption (optional, when the reception link is encrypted) ---
@@ -599,9 +683,15 @@
   }
 
   function hexDigest(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2,'0'); }).join(''); }
+  var SHA256_MAX_BYTES = 64 * 1024 * 1024; // cap unsliced arrayBuffer() and serialize workers to prevent 1 GiB RAM spikes
+  var sha256Queue = Promise.resolve();
   function sha256File(file) {
-    if (!window.crypto || !crypto.subtle || !file || file.size > 256 * 1024 * 1024) return Promise.resolve('');
-    return file.arrayBuffer().then(function (buf) { return crypto.subtle.digest('SHA-256', buf); }).then(hexDigest).catch(function () { return ''; });
+    if (!window.crypto || !crypto.subtle || !file || file.size > SHA256_MAX_BYTES) return Promise.resolve('');
+    var run = sha256Queue.then(function () {
+      return file.arrayBuffer().then(function (buf) { return crypto.subtle.digest('SHA-256', buf); }).then(hexDigest).catch(function () { return ''; });
+    });
+    sha256Queue = run.catch(function () {});
+    return run;
   }
   function resumeFingerprint(file, fullSha) {
     if (fullSha) return Promise.resolve('sha-' + fullSha.slice(0, 32));
@@ -685,18 +775,19 @@
   function runUpload(it) {
     var id = it.upId;
     var size = it.upSize;
+    var chunkSize = CHUNK_SIZE;
 
-    // One POST attempt sending a single fixed-size chunk starting at `offset`.
+    // One POST attempt sending a single bounded chunk starting at `offset`.
     // Chunking (rather than one giant request) keeps each request bounded — which
     // survives reverse-proxy body-size limits and means a network drop only costs
     // the current chunk, not the whole tail. The server appends each chunk to the
     // .part file and replies 409 `incomplete` until the last one completes it.
-    // Resolves with { done, resp } | { progress, offset } | { retry, offset }
+    // Resolves with { done, resp } | { progress, offset } | { retry, offset, shrink, retryAfterMs }
     //             | { fatal, code } | { cancelled }.
     function attempt(offset) {
       return new Promise(function (resolve) {
         if (it.state === 'cancelled') return resolve({ cancelled: true });
-        var end = Math.min(size, offset + CHUNK_SIZE);
+        var end = Math.min(size, offset + chunkSize);
         it.startTime = Date.now();
         var xhr = new XMLHttpRequest();
         it.xhr = xhr;
@@ -704,6 +795,7 @@
           '&id=' + encodeURIComponent(id) + '&size=' + size + '&offset=' + offset + senderParam() +
           (it.sha256 ? '&sha256=' + encodeURIComponent(it.sha256) : '') + (it.duplicateAction ? '&duplicate=' + encodeURIComponent(it.duplicateAction) : '');
         xhr.open('POST', '/u/' + encodeURIComponent(token) + '/upload' + qs);
+        xhr.timeout = CHUNK_TIMEOUT_MS;
         xhr.upload.onprogress = function (e) {
           if (!e.lengthComputable) return;
           var sent = offset + e.loaded; it.sentBytes = sent;
@@ -726,25 +818,87 @@
           if (it.state === 'cancelled') return resolve({ cancelled: true });
           if (xhr.status >= 200 && xhr.status < 300) {
             var resp = null; try { resp = JSON.parse(xhr.responseText); } catch (_) {}
+            if (xhr.status === 202 && resp && (resp.pending || resp.finalizing)) {
+              return resolve({ pending: true });
+            }
             return resolve({ done: true, resp: resp }); // 2xx only on the final chunk
           }
-          var code = '', off = null;
-          try { var j = JSON.parse(xhr.responseText) || {}; code = j.error || ''; if (j.offset != null) off = j.offset; } catch (_) {}
+          var code = '', off = null, bodyRetryAfter = null;
+          try {
+            var j = JSON.parse(xhr.responseText) || {};
+            code = j.error || '';
+            if (j.offset != null) off = Number(j.offset);
+            if (j.retryAfter != null) bodyRetryAfter = j.retryAfter;
+          } catch (_) {}
+          var retryAfterMs = parseRetryAfterMs(xhr.getResponseHeader && xhr.getResponseHeader('Retry-After'), bodyRetryAfter);
           if (xhr.status === 409) {
+            if (isFatalCode(code, 409)) return resolve({ fatal: true, code: code });
             // Chunk stored, more to go (or a resync): the server sent the offset.
             if (off != null && off > offset) return resolve({ progress: true, offset: off });
-            return resolve({ retry: true, offset: off }); // no progress → recoverable retry
+            return resolve({ retry: true, offset: off, retryAfterMs: retryAfterMs }); // no progress → recoverable retry
           }
-          if (isFatalCode(code)) return resolve({ fatal: true, code: code });
-          return resolve({ retry: true, offset: null }); // other error: try to resume
+          if (xhr.status === 413) {
+            if (code === 'file-too-large' || code === 'too-large') return resolve({ fatal: true, code: code });
+            if (chunkSize > MIN_CHUNK_SIZE) return resolve({ retry: true, offset: null, shrink: true, retryAfterMs: retryAfterMs });
+            return resolve({ fatal: true, code: code || 'too-large' });
+          }
+          if (isFatalCode(code, xhr.status)) return resolve({ fatal: true, code: code || ('http-' + xhr.status) });
+          return resolve({ retry: true, offset: null, shrink: xhr.status >= 500, retryAfterMs: retryAfterMs }); // other error: try to resume
         };
         xhr.onerror = function () {
           if (it.state === 'cancelled') return resolve({ cancelled: true });
           resolve({ retry: true, offset: null }); // network drop: resume
         };
+        xhr.ontimeout = function () {
+          if (it.state === 'cancelled') return resolve({ cancelled: true });
+          resolve({ retry: true, offset: null, shrink: true });
+        };
         // Body carries just this chunk: [offset, end).
         xhr.send(it.upBlob.slice(offset, end));
       });
+    }
+
+    function pollFinalization() {
+      it.fill.style.width = '100%';
+      it.speed.textContent = ''; it.eta.textContent = '';
+      it.status.textContent = t('finalizing') || 'Finalizing…';
+      var startedAt = Date.now(), missCount = 0;
+      function tick() {
+        if (it.state === 'cancelled') return Promise.resolve();
+        return new Promise(function (res) { setTimeout(res, 2000); }).then(function () {
+          if (it.state === 'cancelled') return;
+          return fetchUploadStatus(id).then(function (st) {
+            if (it.state === 'cancelled') return;
+            if (!st.ok) {
+              missCount++;
+              if (missCount > 30 || Date.now() - startedAt > 30 * 60 * 1000) {
+                clearMeta(it); it.state = 'error'; it.status.textContent = t('error'); it.status.className = 'upstatus err';
+                return;
+              }
+              return tick();
+            }
+            missCount = 0;
+            if (st.complete) return finishOk(st.response);
+            if (st.finalizing) {
+              if (Date.now() - startedAt > 30 * 60 * 1000) {
+                clearMeta(it); it.state = 'error'; it.status.textContent = t('error'); it.status.className = 'upstatus err';
+                return;
+              }
+              return tick();
+            }
+            if (st.failed) {
+              clearMeta(it);
+              if (isFatalCode(st.error, st.status)) clearUploadId(it);
+              it.state = 'error';
+              it.status.textContent = serverReasonText(st.error);
+              it.status.className = 'upstatus err';
+              return;
+            }
+            return loop(Math.min(st.offset || 0, size), 0);
+          });
+        });
+      }
+      return tick();
     }
 
     function finishOk(resp) {
@@ -767,15 +921,17 @@
     }
 
     // Chunk loop: each accepted chunk advances the offset with a full retry budget;
-    // a recoverable failure re-syncs the offset and retries after a short backoff.
-    function loop(offset, attemptsLeft) {
+    // a recoverable failure backs off (honouring Retry-After and online state),
+    // re-syncs the offset without regressing to 0 on status errors, and retries.
+    function loop(offset, failures) {
       return attempt(offset).then(function (r) {
         if (r.cancelled) return;
+        if (r.pending) return pollFinalization();
         if (r.done) return finishOk(r.resp);
         if (r.progress) {
           if (it.state === 'cancelled') return;
           var o = Math.min(r.offset, size);
-          return loop(o, RESUME_ATTEMPTS); // progress made → reset the retry budget
+          return loop(o, 0); // progress made → reset the retry budget
         }
         if (r.fatal) {
           clearMeta(it);
@@ -785,7 +941,11 @@
           it.status.className = 'upstatus err';
           return;
         }
-        if (attemptsLeft <= 0) {
+        if (r.shrink && chunkSize > MIN_CHUNK_SIZE) {
+          chunkSize = Math.max(MIN_CHUNK_SIZE, Math.floor(chunkSize / 2));
+        }
+        var nextFailures = failures + 1;
+        if (nextFailures > RESUME_ATTEMPTS) {
           clearMeta(it);
           it.state = 'error';
           it.status.textContent = t('error'); // .part is kept: a later run can still resume
@@ -795,32 +955,38 @@
         }
         it.speed.textContent = ''; it.eta.textContent = '';
         it.status.textContent = t('resuming');
-        var statusPromise = (r.offset != null && r.offset < size)
-          ? Promise.resolve({ offset:Math.max(0, r.offset), complete:false, response:null })
-          : fetchUploadStatus(id);
-        return statusPromise.then(function (st) {
-          if (it.state === 'cancelled') return;
-          var o = Math.max(0, Math.min(Number(st.offset) || 0, size));
-          if (st.complete && o >= size) return finishAlreadySent(st.response);
-          // offset==size but complete=false means a crash left a full .part. Send an
-          // empty finalization request so the server scans, commits and accounts it.
-          return new Promise(function (res) { setTimeout(res, 600); })
-            .then(function () { return loop(o, attemptsLeft - 1); });
-        });
+        var waitMs = backoffDelayMs(failures, r.retryAfterMs);
+        return waitOnline(60000)
+          .then(function () { return new Promise(function (res) { setTimeout(res, waitMs); }); })
+          .then(function () {
+            if (it.state === 'cancelled') return null;
+            if (r.offset != null && r.offset < size) {
+              return { ok: true, offset: Math.max(0, r.offset), complete: false, response: null };
+            }
+            return fetchUploadStatus(id);
+          })
+          .then(function (st) {
+            if (!st || it.state === 'cancelled') return;
+            var o = st.ok && st.offset != null ? Math.max(0, Math.min(Number(st.offset) || 0, size)) : offset;
+            if (st.ok && st.complete && o >= size) return finishAlreadySent(st.response);
+            // offset==size but complete=false means a crash left a full .part. Send an
+            // empty finalization request so the server scans, commits and accounts it.
+            return loop(o, nextFailures);
+          });
       });
     }
 
     // Start from whatever the server already holds (covers resume-after-reload). A
     // brand-new id has nothing on the server, so skip the round-trip and start at 0;
     // if we're ever wrong the server replies 409 offset-mismatch and the loop resyncs.
-    var startAt = it.resumeCandidate ? fetchUploadStatus(id) : Promise.resolve({ offset:0, complete:false, response:null });
+    var startAt = it.resumeCandidate ? fetchUploadStatus(id) : Promise.resolve({ ok: true, offset: 0, complete: false, response: null });
     return startAt.then(function (st) {
       if (it.state === 'cancelled') return;
-      var raw = Math.max(0, Number(st.offset) || 0), o = Math.min(raw, size);
+      var raw = st.ok && st.offset != null ? Math.max(0, Number(st.offset) || 0) : 0, o = Math.min(raw, size);
       it.sentBytes = o; it.sessionBaseBytes = o; it.startedAt = Date.now();
-      if (st.complete && o >= size) return finishAlreadySent(st.response);
+      if (st.ok && st.complete && o >= size) return finishAlreadySent(st.response);
       if (o > 0) { it.status.textContent = t('resumedFrom') + ' ' + fmtBytes(o); it.resumeWasUsed = true; }
-      updateOverallProgress(); return loop(o, RESUME_ATTEMPTS);
+      updateOverallProgress(); return loop(o, 0);
     });
   }
 

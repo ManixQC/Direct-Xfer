@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-29T15:41:55.184Z",
+  "generatedAt": "2026-12-30T01:35:06.266Z",
   "scope": [
     "server.js",
     "lib",
@@ -10,7 +10,7 @@
     "oauth-broker/cloudflare-worker/src"
   ],
   "filesScanned": 128,
-  "regexLiteralEstimate": 4544,
+  "regexLiteralEstimate": 4567,
   "decoderInventory": [
     {
       "file": "lib/assets/oauth-broker-worker.mjs",
@@ -39,12 +39,12 @@
     },
     {
       "file": "public/app.js",
-      "line": 16970,
+      "line": 16971,
       "hash": "87e695899b09f310"
     },
     {
       "file": "public/download-resume.js",
-      "line": 172,
+      "line": 245,
       "hash": "bd0d2f3a36ef819e"
     },
     {
@@ -54,12 +54,12 @@
     },
     {
       "file": "pwa/app.js",
-      "line": 4707,
+      "line": 4712,
       "hash": "edb843f758a6dc16"
     },
     {
       "file": "pwa/app.js",
-      "line": 9775,
+      "line": 9906,
       "hash": "27e13ee9203bd221"
     }
   ],

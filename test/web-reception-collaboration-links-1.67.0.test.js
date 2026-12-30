@@ -139,7 +139,7 @@ test('cloud collaboration has list, file, folder and delete branches with ZIP/ch
 test('cloud reception/collaboration upload handler stages locally then publishes and removes the part', () => {
   assert.match(receptionRoutes, /if\(s\.webStorage\)return webStorageUploadHandler\(req,res,s\)/);
   assert.match(writableSource, /fs\.createWriteStream\(part/);
-  assert.match(writableSource, /await tools\.publishFile\(s,\s*part,\s*remoteRel\)/);
+  assert.match(writableSource, /await tools\.publishFile\(s,\s*part,\s*remoteRel(?:\s*,|\))/);
   assert.match(writableSource, /await fs\.promises\.unlink\(part\)/);
   assert.match(writableSource, /rememberCompletedUpload/);
 });
@@ -150,7 +150,7 @@ test('invalid explicit cloud upload paths are rejected instead of silently becom
 });
 
 test('provider failures preserve resumable staging but return an upstream status instead of false conflict', () => {
-  assert.match(writableSource, /res\.status\(connectorStatus\(\{\s*code:result\.error\s*\}\)\)\.json\(\{\s*error:result\.error,\s*offset:size\s*\}\)/);
+  assert.match(writableSource, /const stCode = connectorStatus\(\{\s*code:errCode\s*\}\);[\s\S]*res\.status\(stCode\)\.json\(\{\s*error:errCode,\s*offset:size\s*\}\)/);
   assert.doesNotMatch(writableSource, /connectorStatus\(\{code:result\.error\}\)===502\?409/);
 });
 

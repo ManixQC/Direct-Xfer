@@ -1,0 +1,169 @@
+name: Release Unsigned Windows Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Optional successful Windows build run ID on main (defaults to latest matching package.json version)"
+        required: false
+        default: ""
+        type: string
+      draft:
+        description: "Create as a draft GitHub Release instead of publishing immediately"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-unsigned-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-unsigned-release:
+    name: Publish unsigned Windows installer to GitHub Releases
+    if: ${{ github.repository == 'ManixQC/Direct-Xfer' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Download unsigned installer artifact and publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DX_REPO: ${{ github.repository }}
+          DX_HEAD_SHA: ${{ github.sha }}
+          DX_RUN_ID_INPUT: ${{ inputs.run_id }}
+          DX_DRAFT: ${{ inputs.draft && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+
+          version="$(node -p "require('./package.json').version")"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid package.json version: $version"
+            exit 1
+          fi
+
+          tag="v${version}"
+          artifact_name="Direct-Xfer-Setup-${version}-UNSIGNED"
+          exe_name="Direct-Xfer-Setup-${version}-UNSIGNED.exe"
+
+          if gh release view "$tag" --repo "$DX_REPO" >/dev/null 2>&1; then
+            echo "::error::GitHub Release ${tag} already exists."
+            exit 1
+          fi
+
+          selected_run_id=""
+          selected_run_sha=""
+
+          if [ -n "$DX_RUN_ID_INPUT" ]; then
+            if ! [[ "$DX_RUN_ID_INPUT" =~ ^[0-9]+$ ]]; then
+              echo "::error::Invalid run_id input (must be numeric)."
+              exit 1
+            fi
+            run_info="$(gh api "repos/${DX_REPO}/actions/runs/${DX_RUN_ID_INPUT}" --jq '[.head_branch, .conclusion, .head_sha] | @tsv')"
+            run_branch="$(printf '%s' "$run_info" | cut -f1)"
+            run_conclusion="$(printf '%s' "$run_info" | cut -f2)"
+            run_sha="$(printf '%s' "$run_info" | cut -f3)"
+            if [ "$run_branch" != "main" ] || [ "$run_conclusion" != "success" ]; then
+              echo "::error::Run ${DX_RUN_ID_INPUT} must be a successful run on main (got branch=${run_branch}, conclusion=${run_conclusion})."
+              exit 1
+            fi
+            selected_run_id="$DX_RUN_ID_INPUT"
+            selected_run_sha="$run_sha"
+          else
+            mapfile -t candidates < <(
+              gh api "repos/${DX_REPO}/actions/workflows/build-windows-csharp.yml/runs?branch=main&status=success&per_page=15" \
+                --jq '.workflow_runs[] | "\(.id)\t\(.head_sha)"'
+            )
+            for entry in "${candidates[@]}"; do
+              cid="$(printf '%s' "$entry" | cut -f1)"
+              csha="$(printf '%s' "$entry" | cut -f2)"
+              has_artifact="$(gh api "repos/${DX_REPO}/actions/runs/${cid}/artifacts" \
+                | ARTIFACT_NAME="$artifact_name" jq '[.artifacts[] | select(.name == env.ARTIFACT_NAME and .expired == false)] | length')"
+              if [ "$has_artifact" -ge 1 ]; then
+                selected_run_id="$cid"
+                selected_run_sha="$csha"
+                break
+              fi
+            done
+          fi
+
+          if [ -z "$selected_run_id" ]; then
+            echo "::error::No successful build-windows-csharp.yml run on main contains unexpired artifact ${artifact_name}."
+            exit 1
+          fi
+
+          compare_status="$(gh api "repos/${DX_REPO}/compare/${selected_run_sha}...${DX_HEAD_SHA}" --jq '.status')"
+          if [ "$compare_status" != "identical" ] && [ "$compare_status" != "ahead" ]; then
+            echo "::error::Build run commit ${selected_run_sha} is not an ancestor of main HEAD ${DX_HEAD_SHA} (status=${compare_status})."
+            exit 1
+          fi
+
+          work_dir="$(mktemp -d)"
+          trap 'rm -rf "$work_dir"' EXIT
+
+          gh run download "$selected_run_id" \
+            --repo "$DX_REPO" \
+            --name "$artifact_name" \
+            --dir "$work_dir/artifact"
+
+          exe_path="${work_dir}/artifact/${exe_name}"
+          if [ ! -s "$exe_path" ]; then
+            echo "::error::Expected installer binary not found or empty: ${exe_name}"
+            exit 1
+          fi
+
+          exe_sha256="$(sha256sum "$exe_path" | awk '{print $1}')"
+          exe_size="$(stat -c '%s' "$exe_path")"
+
+          notes_file="${work_dir}/release-notes.md"
+          if [ -s "RELEASE_NOTES-${version}.md" ]; then
+            cp "RELEASE_NOTES-${version}.md" "$notes_file"
+            printf '\n---\n\n' >> "$notes_file"
+          else
+            printf '# Direct-Xfer %s\n\n' "$version" > "$notes_file"
+          fi
+
+          {
+            echo "## Windows Installer (Unsigned)"
+            echo ""
+            echo "- **File:** \`${exe_name}\`"
+            echo "- **Size:** \`${exe_size}\` bytes"
+            echo "- **SHA-256:** \`${exe_sha256}\`"
+            echo "- **Build run:** https://github.com/${DX_REPO}/actions/runs/${selected_run_id} (commit \`${selected_run_sha}\`)"
+          } >> "$notes_file"
+
+          release_args=(
+            "$tag"
+            --repo "$DX_REPO"
+            --target "$DX_HEAD_SHA"
+            --title "Release ${tag}"
+            --notes-file "$notes_file"
+          )
+          if [ "$DX_DRAFT" = "true" ]; then
+            release_args+=(--draft)
+          fi
+
+          release_url="$(gh release create "${release_args[@]}" "$exe_path")"
+          echo "Published ${release_url}"
+
+          {
+            echo "### GitHub Release Published"
+            echo ""
+            echo "- **Release:** ${release_url}"
+            echo "- **Asset:** \`${exe_name}\`"
+            echo "- **SHA-256:** \`${exe_sha256}\`"
+            echo "- **Source build run:** https://github.com/${DX_REPO}/actions/runs/${selected_run_id}"
+          } >> "$GITHUB_STEP_SUMMARY"

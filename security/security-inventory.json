@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T19:37:01.639Z",
-  "version": "1.74.0",
+  "generatedAt": "2027-01-01T20:15:31.220Z",
+  "version": "1.74.1",
   "categories": {
     "crypto": [
       {
@@ -2694,17 +2694,17 @@
       },
       {
         "file": "pwa/admin-advanced.js",
-        "line": 137,
+        "line": 126,
         "text": "function fetchJson(url,timeout){var ctrl=typeof AbortController==='function'?new AbortController():null,t=ctrl?setTimeout(function(){ctrl.abort();},timeout||8000):0;return fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accep"
       },
       {
         "file": "pwa/admin-advanced.js",
-        "line": 140,
+        "line": 129,
         "text": "async function postJson(url,body,retry,timeout){var sess=await ensureSession(false),ctrl=typeof AbortController==='function'?new AbortController():null,t=ctrl?setTimeout(function(){ctrl.abort();},timeout||10000):0,r;try{r=await fetch(url,{m"
       },
       {
         "file": "pwa/admin-advanced.js",
-        "line": 194,
+        "line": 183,
         "text": "async function downloadLocalCa(){var b=document.getElementById('dx-admin-ca-download'),out=document.getElementById('dx-admin-ca-result'),seq=++caSeq,ctrl=typeof AbortController==='function'?new AbortController():null,t=ctrl?setTimeout(funct"
       },
       {
@@ -2714,7 +2714,7 @@
       },
       {
         "file": "pwa/admin-audit-connectors.js",
-        "line": 112,
+        "line": 111,
         "text": "async function exportAuditProof(){var out=document.getElementById('dx-audit-result');text(out,tr('auditLoading'));try{var r=await fetch('/api/audit/export?format=proof',{credentials:'same-origin',cache:'no-store',headers:{Accept:'applicatio"
       },
       {
@@ -3580,7 +3580,7 @@
       {
         "file": "test/pwa-admin-features-15-19-21-1.64.0.test.js",
         "line": 196,
-        "text": "const asset = await fetch(base + '/app/admin-audit-connectors.js?v=506');"
+        "text": "const asset = await fetch(base + '/app/admin-audit-connectors.js?v=507');"
       },
       {
         "file": "test/pwa-admin-features-15-19-21-1.64.0.test.js",
@@ -3630,7 +3630,7 @@
       {
         "file": "test/pwa-admin-features-3-7-1.64.0.test.js",
         "line": 218,
-        "text": "const publicAsset = await fetch(base + '/app/admin-advanced.js?v=506');"
+        "text": "const publicAsset = await fetch(base + '/app/admin-advanced.js?v=507');"
       },
       {
         "file": "test/pwa-admin-features-3-7-1.64.0.test.js",
@@ -3720,12 +3720,12 @@
       {
         "file": "test/pwa-mobile-features-24-25-27-29-31-42-45-46-47-1.64.0.test.js",
         "line": 150,
-        "text": "const mod = await fetch(base + '/app/mobile-intelligence.js?v=506');"
+        "text": "const mod = await fetch(base + '/app/mobile-intelligence.js?v=507');"
       },
       {
         "file": "test/pwa-mobile-features-24-25-27-29-31-42-45-46-47-1.64.0.test.js",
         "line": 154,
-        "text": "const r = await fetch(base + '/app/' + name + '?v=506');"
+        "text": "const r = await fetch(base + '/app/' + name + '?v=507');"
       },
       {
         "file": "test/pwa-routes-refactor.test.js",

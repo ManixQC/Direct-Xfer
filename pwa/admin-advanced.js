@@ -1,7 +1,7 @@
 'use strict';
 (function () {
-  var RELEASE = (window.__DX_PWA_RELEASE && window.__DX_PWA_RELEASE.version) || '1.74.0';
-  var BUILD = (window.__DX_PWA_RELEASE && window.__DX_PWA_RELEASE.build) || '2027.01.01-pwa526';
+  var RELEASE = (window.__DX_PWA_RELEASE && window.__DX_PWA_RELEASE.version) || '1.74.1';
+  var BUILD = (window.__DX_PWA_RELEASE && window.__DX_PWA_RELEASE.build) || '2027.01.01-pwa527';
   var adminAccess = false;
   var accessAnnounced = false;
   var refreshTimer = 0;
@@ -78,19 +78,8 @@
 
   function addStyles(){
     if(!document.getElementById('dx-server-health-standard-css')){
-      var link=document.createElement('link');link.id='dx-server-health-standard-css';link.rel='stylesheet';link.href='/server-health-dashboard.css?v=506';document.head.appendChild(link);
+      var link=document.createElement('link');link.id='dx-server-health-standard-css';link.rel='stylesheet';link.href='/server-health-dashboard.css?v=507';document.head.appendChild(link);
     }
-    if(document.getElementById('dx-admin-advanced-style'))return;
-    var s=document.createElement('style');s.id='dx-admin-advanced-style';s.textContent=`
-.dx-admin-advanced-card{--card:var(--panel);--card-2:var(--panel-2);--panel2:var(--panel-2);--radius:14px;--radius-sm:10px;--accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);--accent-ink:var(--accent-2);width:100%;padding:0;margin:0;background:transparent;border:0;box-shadow:none}
-body[data-pwa-active-panel="system-health"] .wrap{max-width:1440px}body[data-pwa-active-panel="system-health"] #pwa-panel-heading{display:none}
-.dx-admin-advanced-card .server-health-panel{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin:12px 0 18px;box-shadow:var(--shadow)}
-.dx-admin-advanced-card .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.dx-admin-advanced-card .card-head h2{margin:0;font-size:1.06rem;display:flex;align-items:center;gap:8px}.dx-admin-advanced-card .head-actions{display:flex;gap:8px;flex-wrap:wrap}.dx-admin-advanced-card .count{background:var(--accent-soft);color:var(--accent-ink);font-size:.78rem;font-weight:700;padding:1px 9px;border-radius:20px}
-.dx-admin-advanced-card .chart-panel{background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;min-width:0}.dx-admin-advanced-card .chart-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:12px}.dx-admin-advanced-card .dash-section{grid-column:1/-1;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:6px 0 -6px;padding-top:6px;border-top:1px solid var(--border-soft)}
-.dx-admin-advanced-card .dash-period{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}.dx-admin-advanced-card .dp-btn{background:transparent;border:0;color:var(--muted);padding:5px 10px;font-size:.78rem;cursor:pointer;font-family:inherit}.dx-admin-advanced-card .dp-btn:hover{color:var(--text)}.dx-admin-advanced-card .dp-btn.active{background:var(--accent);color:#fff}.dx-admin-advanced-card .empty{color:var(--muted);padding:26px 20px;text-align:center;font-size:.9rem}.dx-admin-advanced-card .empty.sm{padding:18px 8px;font-size:.82rem}
-@media(max-width:760px){.dx-admin-advanced-card .server-health-panel{padding:14px;margin:8px 0 14px}.dx-admin-advanced-card .card-head{align-items:flex-start}.dx-admin-advanced-card .head-actions{justify-content:flex-start}.dx-admin-advanced-card .server-health-actions{width:100%}}
-`;
-    document.head.appendChild(s);
   }
 
   function ensureStandardHealthAssets(){
@@ -99,7 +88,7 @@ body[data-pwa-active-panel="system-health"] .wrap{max-width:1440px}body[data-pwa
     standardHealthAssetsPromise=new Promise(function(resolve,reject){
       var existing=document.getElementById('dx-server-health-standard-js');
       if(existing){existing.addEventListener('load',function(){resolve(window.DirectXferServerHealth||null);},{once:true});existing.addEventListener('error',reject,{once:true});return;}
-      var script=document.createElement('script');script.id='dx-server-health-standard-js';script.src='/server-health-dashboard.js?v=506';script.defer=false;script.onload=function(){resolve(window.DirectXferServerHealth||null);};script.onerror=function(){standardHealthAssetsPromise=null;reject(new Error('server-health-assets'));};document.head.appendChild(script);
+      var script=document.createElement('script');script.id='dx-server-health-standard-js';script.src='/server-health-dashboard.js?v=507';script.defer=false;script.onload=function(){resolve(window.DirectXferServerHealth||null);};script.onerror=function(){standardHealthAssetsPromise=null;reject(new Error('server-health-assets'));};document.head.appendChild(script);
     });
     return standardHealthAssetsPromise;
   }

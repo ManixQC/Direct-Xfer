@@ -3,7 +3,7 @@
  * Shell versioning + network-aware updates. Upload/API requests are never cached.
  * Web Share Target batches are isolated so simultaneous shares cannot overwrite one another.
  */
-var VERSION = '2027.01.01-pwa525';
+var VERSION = '2027.01.01-pwa526';
 var SHELL_CACHE = 'dx-pwa-shell-' + VERSION;
 var RUNTIME_CACHE = 'dx-pwa-runtime-' + VERSION;
 var SHARE_CACHE = 'dx-share-v2';
@@ -13,17 +13,17 @@ var SHARE_CACHE = 'dx-share-v2';
 var SHELL = [
   '/app/launch',
   '/direct-xfer-pwa-shell.html',
-  '/app/app.css?v=505',
-  '/app/theme-init.js?v=505',
-  '/app/admin-advanced.js?v=505',
-  '/app/admin-audit-connectors.js?v=505',
-  '/server-health-dashboard.css?v=505',
-  '/server-health-dashboard.js?v=505',
+  '/app/app.css?v=506',
+  '/app/theme-init.js?v=506',
+  '/app/admin-advanced.js?v=506',
+  '/app/admin-audit-connectors.js?v=506',
+  '/server-health-dashboard.css?v=506',
+  '/server-health-dashboard.js?v=506',
   '/app/login-vault.js?v=269',
   '/app/dlp-local.js?v=270',
   '/download-resume.js?v=269',
-  '/app/app.js?v=505',
-  '/app/mobile-intelligence.js?v=505',
+  '/app/app.js?v=506',
+  '/app/mobile-intelligence.js?v=506',
   '/direct-xfer-pwa.webmanifest',
   '/direct-xfer-pwa-en.webmanifest',
   '/direct-xfer-pwa-es.webmanifest',

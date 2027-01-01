@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-01T06:27:58.142Z",
-  "version": "1.73.1",
-  "sourceTreeSha256": "beba929aa517eb73da0f29509634832d54e474e618a52ef75625d99864b0316c",
+  "generatedAt": "2027-01-01T19:37:14.477Z",
+  "version": "1.74.0",
+  "sourceTreeSha256": "434933fda8701b48d661795bcc1bbd4d12bab7b4066fa9f441d9e93b77ca6745",
   "filesScanned": 128,
   "scope": [
     "server.js",
@@ -1661,7 +1661,7 @@
       ]
     },
     "responseSinks": {
-      "count": 343,
+      "count": 345,
       "rows": [
         {
           "file": "lib/pwa-admin-health-route.js",
@@ -2425,27 +2425,27 @@
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 417,
+          "line": 418,
           "token": "response-sink"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 698,
+          "line": 733,
           "token": "response-sink"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 817,
+          "line": 852,
           "token": "response-sink"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1023,
+          "line": 1058,
           "token": "response-sink"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1102,
+          "line": 1137,
           "token": "response-sink"
         },
         {
@@ -3110,112 +3110,117 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 262,
+          "line": 269,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 273,
+          "line": 280,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 329,
+          "line": 336,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 356,
+          "line": 363,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 503,
+          "line": 510,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 511,
+          "line": 518,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 512,
+          "line": 519,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 547,
+          "line": 554,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 551,
+          "line": 558,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 587,
+          "line": 595,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 591,
+          "line": 599,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 631,
+          "line": 699,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 657,
+          "line": 728,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 707,
+          "line": 779,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 809,
+          "line": 882,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 977,
+          "line": 1050,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1200,
+          "line": 1309,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1253,
+          "line": 1539,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1281,
+          "line": 1592,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1300,
+          "line": 1620,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1316,
+          "line": 1639,
           "token": "response-sink"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1349,
+          "line": 1655,
+          "token": "response-sink"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1688,
           "token": "response-sink"
         },
         {
@@ -3325,12 +3330,17 @@
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 338,
+          "line": 377,
           "token": "response-sink"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 368,
+          "line": 410,
+          "token": "response-sink"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 667,
           "token": "response-sink"
         },
         {
@@ -3381,7 +3391,7 @@
       ]
     },
     "requestInputs": {
-      "count": 619,
+      "count": 627,
       "rows": [
         {
           "file": "lib/pwa-admin-health-route.js",
@@ -5775,267 +5785,287 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 144,
+          "line": 151,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 144,
+          "line": 151,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 163,
+          "line": 170,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 163,
+          "line": 170,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 222,
+          "line": 229,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 225,
+          "line": 232,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 241,
+          "line": 248,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 244,
+          "line": 251,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 261,
+          "line": 268,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 285,
+          "line": 292,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 286,
+          "line": 293,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 294,
+          "line": 301,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 303,
+          "line": 310,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 313,
+          "line": 320,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 323,
+          "line": 330,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 327,
+          "line": 334,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 327,
+          "line": 334,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 367,
+          "line": 374,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 371,
+          "line": 378,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 506,
+          "line": 513,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 515,
+          "line": 522,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 582,
+          "line": 590,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 585,
+          "line": 593,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 608,
+          "line": 653,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 611,
+          "line": 656,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 630,
+          "line": 698,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 639,
+          "line": 707,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 642,
+          "line": 710,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 673,
+          "line": 745,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 681,
+          "line": 753,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 681,
+          "line": 753,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 681,
+          "line": 753,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 686,
+          "line": 758,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 687,
+          "line": 759,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 689,
+          "line": 761,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 693,
+          "line": 765,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 694,
+          "line": 766,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 695,
+          "line": 767,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 696,
+          "line": 768,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 747,
+          "line": 820,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 747,
+          "line": 820,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 989,
+          "line": 1065,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1272,
+          "line": 1065,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1275,
+          "line": 1071,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1275,
+          "line": 1071,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1278,
+          "line": 1321,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1278,
+          "line": 1611,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1313,
+          "line": 1614,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1319,
+          "line": 1614,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1322,
+          "line": 1617,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1322,
+          "line": 1617,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1323,
+          "line": 1652,
           "token": "request-input"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1323,
+          "line": 1658,
+          "token": "request-input"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1661,
+          "token": "request-input"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1661,
+          "token": "request-input"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1662,
+          "token": "request-input"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1662,
           "token": "request-input"
         },
         {
@@ -6430,52 +6460,72 @@
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 212,
+          "line": 246,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 212,
+          "line": 246,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 354,
+          "line": 396,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 354,
+          "line": 396,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 354,
+          "line": 396,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 357,
+          "line": 399,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 358,
+          "line": 400,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 360,
+          "line": 402,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 363,
+          "line": 405,
           "token": "request-input"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 384,
+          "line": 425,
+          "token": "request-input"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 425,
+          "token": "request-input"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 430,
+          "token": "request-input"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 430,
+          "token": "request-input"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 681,
           "token": "request-input"
         }
       ]
@@ -6655,27 +6705,27 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 320,
+          "line": 327,
           "token": "body-parser"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 364,
+          "line": 371,
           "token": "body-parser"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 424,
+          "line": 431,
           "token": "body-parser"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1270,
+          "line": 1609,
           "token": "body-parser"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1305,
+          "line": 1644,
           "token": "body-parser"
         },
         {
@@ -7065,7 +7115,7 @@
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 305,
+          "line": 306,
           "token": "persistence"
         },
         {
@@ -7410,22 +7460,22 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 941,
+          "line": 1014,
           "token": "persistence"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1235,
+          "line": 1574,
           "token": "persistence"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1292,
+          "line": 1631,
           "token": "persistence"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1336,
+          "line": 1675,
           "token": "persistence"
         },
         {
@@ -7615,12 +7665,12 @@
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 313,
+          "line": 351,
           "token": "persistence"
         },
         {
           "file": "public/download-resume.js",
-          "line": 542,
+          "line": 751,
           "token": "persistence"
         },
         {
@@ -7636,7 +7686,7 @@
       ]
     },
     "locks": {
-      "count": 763,
+      "count": 878,
       "rows": [
         {
           "file": "lib/auth-utils.js",
@@ -8060,77 +8110,77 @@
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 487,
+          "line": 522,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 495,
+          "line": 530,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 496,
+          "line": 531,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 510,
+          "line": 545,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 513,
+          "line": 548,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 640,
+          "line": 675,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 643,
+          "line": 678,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 649,
+          "line": 684,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 651,
+          "line": 686,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 654,
+          "line": 689,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 654,
+          "line": 689,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 656,
+          "line": 691,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 657,
+          "line": 692,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 658,
+          "line": 693,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1138,
+          "line": 1174,
           "token": "concurrency-control"
         },
         {
@@ -8150,12 +8200,12 @@
         },
         {
           "file": "lib/server/lifecycle-service.js",
-          "line": 492,
+          "line": 496,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/lifecycle-service.js",
-          "line": 493,
+          "line": 497,
           "token": "concurrency-control"
         },
         {
@@ -8325,7 +8375,7 @@
         },
         {
           "file": "lib/server/public-http-application.js",
-          "line": 436,
+          "line": 440,
           "token": "concurrency-control"
         },
         {
@@ -8570,52 +8620,42 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 523,
+          "line": 530,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 710,
+          "line": 617,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 711,
+          "line": 782,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 711,
+          "line": 783,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 713,
+          "line": 783,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1003,
+          "line": 785,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1050,
+          "line": 1080,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1050,
-          "token": "concurrency-control"
-        },
-        {
-          "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1094,
-          "token": "concurrency-control"
-        },
-        {
-          "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1110,
+          "line": 1081,
           "token": "concurrency-control"
         },
         {
@@ -8625,12 +8665,182 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1113,
+          "line": 1131,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1192,
+          "line": 1162,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1167,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1171,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1171,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1172,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1172,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1178,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1202,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1203,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1210,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1214,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1215,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1219,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1220,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1220,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1241,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1242,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1247,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1278,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1280,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1291,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1291,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1292,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1292,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1299,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1302,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1307,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1342,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1389,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1389,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1433,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1449,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1450,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1452,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1531,
           "token": "concurrency-control"
         },
         {
@@ -9635,22 +9845,37 @@
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1071,
+          "line": 1072,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1099,
+          "line": 1073,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1105,
+          "line": 1074,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1107,
+          "line": 1103,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1104,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1104,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1109,
           "token": "concurrency-control"
         },
         {
@@ -9660,47 +9885,107 @@
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1110,
+          "line": 1117,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1112,
+          "line": 1118,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1113,
+          "line": 1119,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1248,
+          "line": 1121,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1257,
+          "line": 1124,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1264,
+          "line": 1124,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1282,
+          "line": 1126,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1283,
+          "line": 1127,
           "token": "concurrency-control"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1327,
+          "line": 1128,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1130,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1130,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1133,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1134,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1269,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1278,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1285,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1286,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1287,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1305,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1306,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/server/upload-reception-service.js",
+          "line": 1350,
           "token": "concurrency-control"
         },
         {
@@ -9740,62 +10025,222 @@
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 18,
+          "line": 25,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 20,
+          "line": 27,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 22,
+          "line": 29,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 22,
+          "line": 29,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 24,
+          "line": 31,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 255,
+          "line": 188,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 284,
+          "line": 293,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 303,
+          "line": 322,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 370,
+          "line": 341,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 371,
+          "line": 412,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 371,
+          "line": 413,
           "token": "concurrency-control"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 373,
+          "line": 413,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 415,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 439,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 440,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 470,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 488,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 520,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 525,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 529,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 529,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 530,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 530,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 536,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 560,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 561,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 568,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 572,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 573,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 577,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 578,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 578,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 601,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 602,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 607,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 636,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 638,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 649,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 649,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 650,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 650,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 657,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 660,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 665,
           "token": "concurrency-control"
         },
         {
@@ -10380,62 +10825,182 @@
         },
         {
           "file": "public/download-resume.js",
-          "line": 29,
+          "line": 34,
           "token": "concurrency-control"
         },
         {
           "file": "public/download-resume.js",
-          "line": 120,
+          "line": 140,
           "token": "concurrency-control"
         },
         {
           "file": "public/download-resume.js",
-          "line": 120,
+          "line": 140,
           "token": "concurrency-control"
         },
         {
           "file": "public/download-resume.js",
-          "line": 206,
+          "line": 218,
           "token": "concurrency-control"
         },
         {
           "file": "public/download-resume.js",
-          "line": 206,
+          "line": 218,
           "token": "concurrency-control"
         },
         {
           "file": "public/download-resume.js",
-          "line": 366,
+          "line": 415,
           "token": "concurrency-control"
         },
         {
           "file": "public/download-resume.js",
-          "line": 367,
+          "line": 416,
           "token": "concurrency-control"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 310,
+          "line": 37,
           "token": "concurrency-control"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 310,
+          "line": 43,
           "token": "concurrency-control"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 311,
+          "line": 46,
           "token": "concurrency-control"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 311,
+          "line": 47,
           "token": "concurrency-control"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 311,
+          "line": 57,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 57,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 472,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 472,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 473,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 473,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 473,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 552,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 556,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 559,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 559,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 562,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 563,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 590,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 591,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 595,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 595,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 611,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 614,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 766,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 772,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 775,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 777,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 779,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 782,
           "token": "concurrency-control"
         },
         {
@@ -10455,7 +11020,67 @@
         },
         {
           "file": "public/reception.js",
-          "line": 1022,
+          "line": 542,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 545,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 546,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 556,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 556,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1066,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1069,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1069,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1103,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1104,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1108,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1108,
+          "token": "concurrency-control"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1333,
           "token": "concurrency-control"
         },
         {
@@ -11456,7 +12081,7 @@
       ]
     },
     "timers": {
-      "count": 478,
+      "count": 485,
       "rows": [
         {
           "file": "lib/assets/oauth-broker-worker.mjs",
@@ -11555,37 +12180,37 @@
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1049,
+          "line": 1084,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1063,
+          "line": 1098,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1065,
+          "line": 1100,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1078,
+          "line": 1113,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1079,
+          "line": 1114,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1095,
+          "line": 1130,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/download-service.js",
-          "line": 1108,
+          "line": 1143,
           "token": "lifecycle"
         },
         {
@@ -11690,7 +12315,7 @@
         },
         {
           "file": "lib/server/public-pages.js",
-          "line": 1680,
+          "line": 1682,
           "token": "lifecycle"
         },
         {
@@ -11740,27 +12365,17 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 736,
+          "line": 809,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 754,
+          "line": 827,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 805,
-          "token": "lifecycle"
-        },
-        {
-          "file": "lib/server/reception-collaboration-routes.js",
-          "line": 961,
-          "token": "lifecycle"
-        },
-        {
-          "file": "lib/server/reception-collaboration-routes.js",
-          "line": 979,
+          "line": 878,
           "token": "lifecycle"
         },
         {
@@ -11770,12 +12385,32 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1076,
+          "line": 1052,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1146,
+          "line": 1160,
+          "token": "lifecycle"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1258,
+          "token": "lifecycle"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1373,
+          "token": "lifecycle"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1415,
+          "token": "lifecycle"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1485,
           "token": "lifecycle"
         },
         {
@@ -11865,12 +12500,12 @@
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1115,
+          "line": 1136,
           "token": "lifecycle"
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1123,
+          "line": 1144,
           "token": "lifecycle"
         },
         {
@@ -11950,42 +12585,52 @@
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 186,
+          "line": 220,
           "token": "lifecycle"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 218,
+          "line": 252,
           "token": "lifecycle"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 227,
+          "line": 261,
           "token": "lifecycle"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 272,
+          "line": 310,
           "token": "lifecycle"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 293,
+          "line": 331,
           "token": "lifecycle"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 324,
+          "line": 362,
           "token": "lifecycle"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 340,
+          "line": 379,
           "token": "lifecycle"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 438,
+          "line": 518,
+          "token": "lifecycle"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 618,
+          "token": "lifecycle"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 746,
           "token": "lifecycle"
         },
         {
@@ -12445,67 +13090,32 @@
         },
         {
           "file": "public/download-resume.js",
-          "line": 36,
+          "line": 44,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 40,
+          "line": 48,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 51,
+          "line": 59,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 53,
+          "line": 61,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 54,
+          "line": 62,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 63,
-          "token": "lifecycle"
-        },
-        {
-          "file": "public/download-resume.js",
-          "line": 69,
-          "token": "lifecycle"
-        },
-        {
-          "file": "public/download-resume.js",
-          "line": 70,
-          "token": "lifecycle"
-        },
-        {
-          "file": "public/download-resume.js",
-          "line": 71,
-          "token": "lifecycle"
-        },
-        {
-          "file": "public/download-resume.js",
-          "line": 72,
-          "token": "lifecycle"
-        },
-        {
-          "file": "public/download-resume.js",
-          "line": 79,
-          "token": "lifecycle"
-        },
-        {
-          "file": "public/download-resume.js",
-          "line": 80,
-          "token": "lifecycle"
-        },
-        {
-          "file": "public/download-resume.js",
-          "line": 81,
+          "line": 86,
           "token": "lifecycle"
         },
         {
@@ -12515,42 +13125,67 @@
         },
         {
           "file": "public/download-resume.js",
-          "line": 107,
+          "line": 93,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 108,
+          "line": 94,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 109,
+          "line": 95,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 110,
+          "line": 101,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 117,
+          "line": 102,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 120,
+          "line": 103,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 152,
+          "line": 113,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 166,
+          "line": 128,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/download-resume.js",
+          "line": 129,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/download-resume.js",
+          "line": 130,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/download-resume.js",
+          "line": 131,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/download-resume.js",
+          "line": 137,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/download-resume.js",
+          "line": 140,
           "token": "lifecycle"
         },
         {
@@ -12560,52 +13195,52 @@
         },
         {
           "file": "public/download-resume.js",
-          "line": 168,
+          "line": 181,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 169,
+          "line": 182,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 189,
+          "line": 183,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 198,
+          "line": 184,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 199,
+          "line": 202,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 200,
+          "line": 211,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 206,
+          "line": 212,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 208,
+          "line": 213,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 220,
+          "line": 218,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 231,
+          "line": 221,
           "token": "lifecycle"
         },
         {
@@ -12615,87 +13250,107 @@
         },
         {
           "file": "public/download-resume.js",
-          "line": 233,
+          "line": 243,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 234,
+          "line": 244,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 272,
+          "line": 245,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 281,
+          "line": 246,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 288,
+          "line": 299,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 366,
+          "line": 308,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 385,
+          "line": 315,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 393,
+          "line": 415,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 416,
+          "line": 458,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 420,
+          "line": 466,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 502,
+          "line": 526,
           "token": "lifecycle"
         },
         {
           "file": "public/download-resume.js",
-          "line": 569,
+          "line": 560,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/download-resume.js",
+          "line": 564,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/download-resume.js",
+          "line": 661,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/download-resume.js",
+          "line": 778,
           "token": "lifecycle"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 138,
+          "line": 206,
           "token": "lifecycle"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 236,
+          "line": 347,
           "token": "lifecycle"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 240,
+          "line": 351,
           "token": "lifecycle"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 358,
+          "line": 425,
           "token": "lifecycle"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 412,
+          "line": 529,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/dxcollab.js",
+          "line": 715,
           "token": "lifecycle"
         },
         {
@@ -12775,27 +13430,32 @@
         },
         {
           "file": "public/reception.js",
-          "line": 650,
+          "line": 725,
           "token": "lifecycle"
         },
         {
           "file": "public/reception.js",
-          "line": 654,
+          "line": 729,
           "token": "lifecycle"
         },
         {
           "file": "public/reception.js",
-          "line": 868,
+          "line": 945,
           "token": "lifecycle"
         },
         {
           "file": "public/reception.js",
-          "line": 960,
+          "line": 1039,
           "token": "lifecycle"
         },
         {
           "file": "public/reception.js",
-          "line": 1150,
+          "line": 1231,
+          "token": "lifecycle"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1461,
           "token": "lifecycle"
         },
         {
@@ -13990,7 +14650,7 @@
         },
         {
           "file": "lib/server/upload-reception-service.js",
-          "line": 1235,
+          "line": 1256,
           "token": "crypto"
         },
         {
@@ -14391,7 +15051,7 @@
       ]
     },
     "outboundCalls": {
-      "count": 124,
+      "count": 125,
       "rows": [
         {
           "file": "lib/assets/oauth-broker-worker.mjs",
@@ -14570,47 +15230,47 @@
         },
         {
           "file": "public/download-resume.js",
-          "line": 426,
+          "line": 570,
           "token": "outbound"
         },
         {
           "file": "public/download-resume.js",
-          "line": 537,
+          "line": 746,
           "token": "outbound"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 125,
+          "line": 193,
           "token": "outbound"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 145,
+          "line": 213,
           "token": "outbound"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 171,
+          "line": 239,
           "token": "outbound"
         },
         {
           "file": "public/dxcollab.js",
-          "line": 259,
+          "line": 370,
           "token": "outbound"
         },
         {
           "file": "public/dxdecrypt.js",
-          "line": 78,
+          "line": 87,
           "token": "outbound"
         },
         {
           "file": "public/dxdecrypt.js",
-          "line": 127,
+          "line": 142,
           "token": "outbound"
         },
         {
           "file": "public/dxdecrypt.js",
-          "line": 155,
+          "line": 170,
           "token": "outbound"
         },
         {
@@ -14655,22 +15315,27 @@
         },
         {
           "file": "public/reception.js",
-          "line": 597,
+          "line": 433,
           "token": "outbound"
         },
         {
           "file": "public/reception.js",
-          "line": 710,
+          "line": 668,
           "token": "outbound"
         },
         {
           "file": "public/reception.js",
-          "line": 1121,
+          "line": 785,
           "token": "outbound"
         },
         {
           "file": "public/reception.js",
-          "line": 1134,
+          "line": 1432,
+          "token": "outbound"
+        },
+        {
+          "file": "public/reception.js",
+          "line": 1445,
           "token": "outbound"
         },
         {
@@ -15016,7 +15681,7 @@
       ]
     },
     "filesystemMutations": {
-      "count": 168,
+      "count": 181,
       "rows": [
         {
           "file": "lib/fd-utils.js",
@@ -15310,117 +15975,97 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 195,
+          "line": 202,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 264,
+          "line": 271,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 350,
+          "line": 357,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 351,
+          "line": 358,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 379,
+          "line": 386,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 388,
+          "line": 395,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 400,
+          "line": 407,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 441,
+          "line": 448,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 453,
+          "line": 460,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 455,
+          "line": 462,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 472,
+          "line": 479,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 489,
+          "line": 496,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 498,
+          "line": 505,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 653,
+          "line": 641,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 771,
+          "line": 648,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 801,
+          "line": 723,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 819,
+          "line": 724,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 821,
+          "line": 844,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 846,
-          "token": "filesystem-mutation"
-        },
-        {
-          "file": "lib/server/reception-collaboration-routes.js",
-          "line": 881,
-          "token": "filesystem-mutation"
-        },
-        {
-          "file": "lib/server/reception-collaboration-routes.js",
-          "line": 888,
-          "token": "filesystem-mutation"
-        },
-        {
-          "file": "lib/server/reception-collaboration-routes.js",
-          "line": 890,
-          "token": "filesystem-mutation"
-        },
-        {
-          "file": "lib/server/reception-collaboration-routes.js",
-          "line": 890,
+          "line": 874,
           "token": "filesystem-mutation"
         },
         {
@@ -15430,52 +16075,52 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 893,
+          "line": 894,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 904,
+          "line": 919,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 905,
+          "line": 954,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 922,
+          "line": 961,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 950,
+          "line": 963,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 951,
+          "line": 963,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 962,
+          "line": 965,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 964,
+          "line": 966,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 980,
+          "line": 977,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 991,
+          "line": 978,
           "token": "filesystem-mutation"
         },
         {
@@ -15485,42 +16130,97 @@
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1043,
+          "line": 1023,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1109,
+          "line": 1024,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1118,
+          "line": 1035,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1132,
+          "line": 1037,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1172,
+          "line": 1053,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1193,
+          "line": 1068,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1226,
+          "line": 1093,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/server/reception-collaboration-routes.js",
-          "line": 1257,
+          "line": 1099,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1102,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1194,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1334,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1382,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1448,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1457,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1471,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1511,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1532,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1565,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/server/reception-collaboration-routes.js",
+          "line": 1596,
           "token": "filesystem-mutation"
         },
         {
@@ -15830,32 +16530,62 @@
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 228,
+          "line": 170,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 325,
+          "line": 176,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 379,
+          "line": 264,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 385,
+          "line": 364,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 408,
+          "line": 421,
           "token": "filesystem-mutation"
         },
         {
           "file": "lib/web-storage-writable.js",
-          "line": 471,
+          "line": 452,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 458,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 461,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 552,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 692,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 716,
+          "token": "filesystem-mutation"
+        },
+        {
+          "file": "lib/web-storage-writable.js",
+          "line": 779,
           "token": "filesystem-mutation"
         }
       ]

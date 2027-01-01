@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-01T06:27:57.899Z",
+  "generatedAt": "2027-01-01T19:37:14.282Z",
   "scope": [
     "server.js",
     "lib",
@@ -10,7 +10,7 @@
     "oauth-broker/cloudflare-worker/src"
   ],
   "filesScanned": 128,
-  "regexLiteralEstimate": 4567,
+  "regexLiteralEstimate": 4586,
   "decoderInventory": [
     {
       "file": "lib/assets/oauth-broker-worker.mjs",
@@ -44,7 +44,7 @@
     },
     {
       "file": "public/download-resume.js",
-      "line": 245,
+      "line": 256,
       "hash": "bd0d2f3a36ef819e"
     },
     {

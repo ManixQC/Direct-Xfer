@@ -8,7 +8,7 @@
     <Description>Direct-Xfer background server host</Description>
     <Company>Direct-Xfer</Company>
     <Product>Direct-Xfer</Product>
-    <Copyright>Copyright © Direct-Xfer 2026</Copyright>
+    <Copyright>Copyright © Direct-Xfer 2027</Copyright>
     <!-- Component version: bump only when ServerHost itself changes. -->
     <Version>1.70.23</Version>
     <AssemblyVersion>1.70.23.0</AssemblyVersion>

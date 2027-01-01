@@ -8,7 +8,7 @@
     <Description>Direct-Xfer Windows launcher</Description>
     <Company>Direct-Xfer</Company>
     <Product>Direct-Xfer</Product>
-    <Copyright>Copyright © Direct-Xfer 2026</Copyright>
+    <Copyright>Copyright © Direct-Xfer 2027</Copyright>
     <!-- Component version: do not bump for app-only Direct-Xfer releases. -->
     <Version>1.70.2</Version>
     <AssemblyVersion>1.70.2.0</AssemblyVersion>

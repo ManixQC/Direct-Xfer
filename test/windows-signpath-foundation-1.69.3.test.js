@@ -57,7 +57,7 @@ test('Windows metadata is component-scoped for SignPath Foundation restrictions'
   const installer = read('installer/Direct-Xfer.iss');
   assert.match(installer, /VersionInfoProductName=\{#AppName\}/);
   assert.match(installer, /VersionInfoProductVersion=\{#AppVersion\}/);
-  assert.match(installer, /VersionInfoCopyright=Copyright © Direct-Xfer 2026/);
+  assert.match(installer, /VersionInfoCopyright=Copyright © Direct-Xfer 2027/);
   assert.match(installer, /VersionInfoOriginalFileName=Direct-Xfer-Setup-\{#AppVersion\}\.exe/);
 });
 

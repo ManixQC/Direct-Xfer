@@ -214,27 +214,86 @@
     var onChunk = typeof opts.onChunk === 'function' ? opts.onChunk : null;
     var onMeta = typeof opts.onMeta === 'function' ? opts.onMeta : null;
     var windowSize = Math.max(2 * 1024 * 1024, Number(opts.windowSize) || (8 * 1024 * 1024));
+    var prefetchDepth = Math.max(0, Math.min(6, Math.floor(Number(opts.prefetch) || 0)));
     onProgress = onProgress || function () {};
 
     try { checkAborted(signal); } catch (e) { return Promise.reject(e); }
 
-    // Rolling read-ahead window so sequential frames coalesce into ~8 MiB range fetches.
-    var winBuf = null, winStart = 0, winEnd = 0;
+    // Fixed-grid block cache with optional parallel lookahead prefetching.
+    // Consumed blocks are evicted immediately so peak RAM stays bounded to
+    // (prefetchDepth + 1) * windowSize while overlapping WAN transfers with AES-GCM.
+    var blocks = new Map(); // blockIdx -> Promise<Uint8Array>
+    var maxBlockIdx = totalSize > 0 ? Math.floor((totalSize - 1) / windowSize) : -1;
+    var prefetchActive = false;
+
+    function getBlock(idx) {
+      if (idx < 0 || idx > maxBlockIdx) return Promise.reject(new Error('truncated-container'));
+      var existing = blocks.get(idx);
+      if (existing) return existing;
+      var bStart = idx * windowSize;
+      var bEnd = Math.min(totalSize, bStart + windowSize);
+      var expected = bEnd - bStart;
+      var p = Promise.resolve().then(function () {
+        checkAborted(signal);
+        return readSlice(bStart, bEnd);
+      }).then(function (ab) {
+        checkAborted(signal);
+        var u8 = ab instanceof Uint8Array ? ab : new Uint8Array(ab);
+        if (u8.length < expected) throw new Error('truncated-container');
+        return u8.length === expected ? u8 : u8.subarray(0, expected);
+      });
+      // Prevent unhandled rejections on prefetched blocks if an earlier block aborts/fails.
+      p.catch(function () {});
+      blocks.set(idx, p);
+      return p;
+    }
+
+    function evictBefore(pos) {
+      var minKeep = Math.floor(pos / windowSize);
+      blocks.forEach(function (_val, k) {
+        if (k < minKeep) blocks.delete(k);
+      });
+    }
+
+    function schedulePrefetch(fromIdx) {
+      if (!prefetchActive || prefetchDepth <= 0) return;
+      var limit = Math.min(maxBlockIdx, fromIdx + prefetchDepth);
+      for (var i = fromIdx + 1; i <= limit; i++) {
+        if (!blocks.has(i)) getBlock(i);
+      }
+    }
+
     function readExact(start, end) {
       checkAborted(signal);
       if (end > totalSize || start < 0 || end < start) return Promise.reject(new Error('truncated-container'));
-      if (winBuf && start >= winStart && end <= winEnd) {
-        return Promise.resolve(winBuf.subarray(start - winStart, end - winStart));
+      if (end === start) return Promise.resolve(new Uint8Array(0));
+      var firstIdx = Math.floor(start / windowSize);
+      var lastIdx = Math.floor((end - 1) / windowSize);
+      evictBefore(start);
+      schedulePrefetch(firstIdx);
+      if (firstIdx === lastIdx) {
+        var base = firstIdx * windowSize;
+        return getBlock(firstIdx).then(function (u8) {
+          checkAborted(signal);
+          return u8.subarray(start - base, end - base);
+        });
       }
-      var fetchEnd = Math.min(totalSize, Math.max(end, start + windowSize));
-      return Promise.resolve(readSlice(start, fetchEnd)).then(function (ab) {
+      var reqs = [];
+      for (var idx = firstIdx; idx <= lastIdx; idx++) reqs.push(getBlock(idx));
+      return Promise.all(reqs).then(function (arr) {
         checkAborted(signal);
-        var u8 = ab instanceof Uint8Array ? ab : new Uint8Array(ab);
-        if (u8.length < end - start) throw new Error('truncated-container');
-        winBuf = u8;
-        winStart = start;
-        winEnd = start + u8.length;
-        return winBuf.subarray(0, end - start);
+        var out = new Uint8Array(end - start);
+        var writeOff = 0;
+        for (var j = 0; j < arr.length; j++) {
+          var bIdx = firstIdx + j;
+          var bStart = bIdx * windowSize;
+          var sliceFrom = Math.max(0, start - bStart);
+          var sliceTo = Math.min(arr[j].length, end - bStart);
+          var seg = arr[j].subarray(sliceFrom, sliceTo);
+          out.set(seg, writeOff);
+          writeOff += seg.length;
+        }
+        return out;
       });
     }
 
@@ -251,6 +310,8 @@
             throw new Error('bad-magic');
           }
           return Promise.resolve(onMeta ? onMeta(meta) : null).then(function () {
+            // Enable parallel block lookahead only after key/header verification succeeds.
+            prefetchActive = true;
             var pieces = [], batch = [], o = h.bodyOffset, done = 0;
             function nextChunk() {
               checkAborted(signal);
@@ -285,6 +346,7 @@
               });
             }
             return nextChunk().then(function () {
+              blocks.clear();
               checkAborted(signal);
               if (done !== meta.size) throw new Error('truncated-container');
               if (batch.length) { pieces.push(new Blob(batch)); batch.length = 0; }
@@ -294,10 +356,16 @@
                 blob: onChunk ? null : new Blob(pieces, { type: meta.type || 'application/octet-stream' }),
                 name: meta.name, type: meta.type, size: meta.size,
               };
+            }, function (err) {
+              blocks.clear();
+              throw err;
             });
           });
         });
       });
+    }, function (err) {
+      blocks.clear();
+      throw err;
     });
   }
 

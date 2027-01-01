@@ -388,7 +388,7 @@
 
       var item = {
         file: f, relPath: relPath, row: row, fill: fill, status: status,
-        speed: speed, eta: eta, xhr: null, state: reason ? 'skipped' : 'waiting', sentBytes: 0, sessionBaseBytes: 0, instantBps: 0, avgBps: 0, startedAt: 0, sha256: '', duplicateAction: '',
+        speed: speed, eta: eta, xhr: null, xhrs: new Set(), state: reason ? 'skipped' : 'waiting', sentBytes: 0, sessionBaseBytes: 0, instantBps: 0, avgBps: 0, startedAt: 0, sha256: '', duplicateAction: '',
       };
 
       // Optional per-file message (sent once the file is received).
@@ -420,10 +420,21 @@
   // (the server then discards the partial file); waiting files are simply
   // dropped so the send loop skips them.
   function removeItem(it) {
-    if (it.state === 'sending' && it.xhr) {
+    var wasSending = it.state === 'sending';
+    it.state = 'cancelled';
+    if (it.xhrs && it.xhrs.size) {
+      it.xhrs.forEach(function (x) { try { x.abort(); } catch (_) {} });
+      it.xhrs.clear();
+    } else if (wasSending && it.xhr) {
       try { it.xhr.abort(); } catch (_) {}
     }
-    it.state = 'cancelled';
+    if (wasSending && it.upId) {
+      try {
+        fetch('/u/' + encodeURIComponent(token) + '/upload-cancel?id=' + encodeURIComponent(it.upId), {
+          method: 'POST', credentials: 'same-origin', keepalive: true,
+        }).catch(function () {});
+      } catch (_) {}
+    }
     clearUploadId(it); // forget the resume id so it won't auto-resume later
     var idx = items.indexOf(it);
     if (idx !== -1) items.splice(idx, 1);
@@ -523,8 +534,67 @@
   var LS_MAX_KEYS = 200;
   var RESUME_ATTEMPTS = 10; // consecutive retries without progress before giving up
   var CHUNK_SIZE = 8 * 1024 * 1024; // initial per-request upload chunk (bounded for proxies)
+  var MAX_ADAPTIVE_CHUNK_SIZE = 16 * 1024 * 1024; // ramp up on fast sustained WAN transfers
   var MIN_CHUNK_SIZE = 256 * 1024;
   var CHUNK_TIMEOUT_MS = 180000;
+  var IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test((navigator && navigator.userAgent) || '');
+  var MAX_UPLOAD_STREAMS = (IS_MOBILE || (navigator && navigator.deviceMemory && navigator.deviceMemory <= 2)) ? 3 : 6;
+  var activeUploadStreams = 0;
+  var uploadSlotWaiters = [];
+  function acquireUploadSlot() {
+    if (activeUploadStreams < MAX_UPLOAD_STREAMS) {
+      activeUploadStreams++;
+      return Promise.resolve();
+    }
+    return new Promise(function (resolve) { uploadSlotWaiters.push(resolve); });
+  }
+  function releaseUploadSlot() {
+    if (uploadSlotWaiters.length) {
+      var next = uploadSlotWaiters.shift();
+      next();
+    } else {
+      activeUploadStreams = Math.max(0, activeUploadStreams - 1);
+    }
+  }
+  function mergeRanges(ranges, start, end, total) {
+    var all = [];
+    if (Array.isArray(ranges)) {
+      for (var i = 0; i < ranges.length; i++) {
+        var r = ranges[i];
+        if (!Array.isArray(r) || r.length < 2) continue;
+        var a = Math.max(0, Math.min(total, Number(r[0]) || 0));
+        var b = Math.max(0, Math.min(total, Number(r[1]) || 0));
+        if (b > a) all.push([a, b]);
+      }
+    }
+    if (start != null && end != null) {
+      var sa = Math.max(0, Math.min(total, Number(start) || 0));
+      var sb = Math.max(0, Math.min(total, Number(end) || 0));
+      if (sb > sa) all.push([sa, sb]);
+    }
+    all.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+    var out = [];
+    for (var j = 0; j < all.length; j++) {
+      var last = out[out.length - 1];
+      if (last && all[j][0] <= last[1]) last[1] = Math.max(last[1], all[j][1]);
+      else out.push([all[j][0], all[j][1]]);
+    }
+    return out;
+  }
+  function rangesBytes(ranges, total) {
+    var m = mergeRanges(ranges, null, null, total), sum = 0;
+    for (var i = 0; i < m.length; i++) sum += (m[i][1] - m[i][0]);
+    return sum;
+  }
+  function missingRanges(ranges, total) {
+    var m = mergeRanges(ranges, null, null, total), gaps = [], cursor = 0;
+    for (var i = 0; i < m.length; i++) {
+      if (m[i][0] > cursor) gaps.push([cursor, m[i][0]]);
+      if (m[i][1] > cursor) cursor = m[i][1];
+    }
+    if (cursor < total) gaps.push([cursor, total]);
+    return gaps;
+  }
 
   function parseStoredUploadId(raw) {
     if (!raw) return null;
@@ -591,17 +661,22 @@
     try { if (it.lsKey) localStorage.removeItem(it.lsKey); } catch (_) {}
   }
 
-  // Asks the server how many bytes it holds and whether that upload id was fully
-  // committed. A full-size .part is NOT the same thing as a completed receipt.
+  // Asks the server how many bytes (and which byte ranges) it holds and whether
+  // that upload id was fully committed. A full-size .part is NOT the same thing
+  // as a completed receipt.
   function fetchUploadStatus(id) {
     return fetch('/u/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), {
       credentials: 'same-origin', cache: 'no-store',
     }).then(function (r) {
-      if (!r.ok) return { ok: false, offset: null, complete: false, finalizing: false, failed: false, error: '', response: null };
+      if (!r.ok) return { ok: false, offset: null, receivedBytes: 0, ranges: null, parallelUpload: false, complete: false, finalizing: false, failed: false, error: '', response: null };
       return r.json().then(function (d) {
+        var off = Math.max(0, Number(d && d.offset) || 0);
         return {
           ok: true,
-          offset: Math.max(0, Number(d && d.offset) || 0),
+          offset: off,
+          receivedBytes: Math.max(off, Number(d && d.receivedBytes) || 0),
+          ranges: Array.isArray(d && d.ranges) ? d.ranges : (off > 0 ? [[0, off]] : []),
+          parallelUpload: !!(d && d.parallelUpload),
           complete: !!(d && d.complete),
           finalizing: !!(d && d.finalizing),
           failed: !!(d && d.failed),
@@ -610,7 +685,7 @@
           response: d && d.response ? d.response : null,
         };
       });
-    }).catch(function () { return { ok: false, offset: null, complete: false, finalizing: false, failed: false, error: '', response: null }; });
+    }).catch(function () { return { ok: false, offset: null, receivedBytes: 0, ranges: null, parallelUpload: false, complete: false, finalizing: false, failed: false, error: '', response: null }; });
   }
 
   // Fatal (non-resumable) server rejections: stop retrying and show the reason.
@@ -776,89 +851,91 @@
     var id = it.upId;
     var size = it.upSize;
     var chunkSize = CHUNK_SIZE;
+    var chunkCeil = MAX_ADAPTIVE_CHUNK_SIZE;
+    var baseQs = '?path=' + encodeURIComponent(it.upName) +
+      '&id=' + encodeURIComponent(id) + '&size=' + size + senderParam() +
+      (it.sha256 ? '&sha256=' + encodeURIComponent(it.sha256) : '') +
+      (it.duplicateAction ? '&duplicate=' + encodeURIComponent(it.duplicateAction) : '');
 
-    // One POST attempt sending a single bounded chunk starting at `offset`.
-    // Chunking (rather than one giant request) keeps each request bounded — which
-    // survives reverse-proxy body-size limits and means a network drop only costs
-    // the current chunk, not the whole tail. The server appends each chunk to the
-    // .part file and replies 409 `incomplete` until the last one completes it.
-    // Resolves with { done, resp } | { progress, offset } | { retry, offset, shrink, retryAfterMs }
-    //             | { fatal, code } | { cancelled }.
+    // One POST attempt sending a single bounded sequential chunk starting at `offset`.
     function attempt(offset) {
-      return new Promise(function (resolve) {
-        if (it.state === 'cancelled') return resolve({ cancelled: true });
-        var end = Math.min(size, offset + chunkSize);
-        it.startTime = Date.now();
-        var xhr = new XMLHttpRequest();
-        it.xhr = xhr;
-        var qs = '?path=' + encodeURIComponent(it.upName) +
-          '&id=' + encodeURIComponent(id) + '&size=' + size + '&offset=' + offset + senderParam() +
-          (it.sha256 ? '&sha256=' + encodeURIComponent(it.sha256) : '') + (it.duplicateAction ? '&duplicate=' + encodeURIComponent(it.duplicateAction) : '');
-        xhr.open('POST', '/u/' + encodeURIComponent(token) + '/upload' + qs);
-        xhr.timeout = CHUNK_TIMEOUT_MS;
-        xhr.upload.onprogress = function (e) {
-          if (!e.lengthComputable) return;
-          var sent = offset + e.loaded; it.sentBytes = sent;
-          var p = size > 0 ? Math.round((sent / size) * 100) : 100;
-          it.fill.style.width = p + '%'; it.status.textContent = p + '%';
-          var elapsed = (Date.now() - it.startTime) / 1000;
-          if (elapsed > 0.4) {
-            var speed = e.loaded / elapsed; it.instantBps = speed;
-            if (!it.startedAt) it.startedAt = Date.now();
-            var totalElapsed = Math.max(.001,(Date.now()-it.startedAt)/1000);
-            var sessionBytes = Math.max(0, sent - Math.max(0, Number(it.sessionBaseBytes)||0));
-            it.avgBps = sessionBytes / totalElapsed;
-            it.speed.textContent = '↑ ' + fmtBytes(speed) + '/s · ' + t('avgSpeed') + ' ' + fmtBytes(it.avgBps) + '/s';
-            if (speed > 0 && sent < size) it.eta.textContent = fmtEta((size - sent) / speed);
-          }
-          updateOverallProgress();
-        };
-        xhr.onabort = function () { it.state = 'cancelled'; resolve({ cancelled: true }); };
-        xhr.onload = function () {
-          if (it.state === 'cancelled') return resolve({ cancelled: true });
-          if (xhr.status >= 200 && xhr.status < 300) {
-            var resp = null; try { resp = JSON.parse(xhr.responseText); } catch (_) {}
-            if (xhr.status === 202 && resp && (resp.pending || resp.finalizing)) {
-              return resolve({ pending: true });
+      return acquireUploadSlot().then(function () {
+        if (it.state === 'cancelled') { releaseUploadSlot(); return { cancelled: true }; }
+        return new Promise(function (resolve) {
+          var end = Math.min(size, offset + chunkSize);
+          it.startTime = Date.now();
+          var xhr = new XMLHttpRequest();
+          it.xhr = xhr;
+          if (it.xhrs) it.xhrs.add(xhr);
+          var doneSlot = function (res) {
+            if (it.xhrs) it.xhrs.delete(xhr);
+            releaseUploadSlot();
+            resolve(res);
+          };
+          xhr.open('POST', '/u/' + encodeURIComponent(token) + '/upload' + baseQs + '&offset=' + offset);
+          xhr.timeout = CHUNK_TIMEOUT_MS;
+          xhr.upload.onprogress = function (e) {
+            if (!e.lengthComputable || it.state === 'cancelled') return;
+            var sent = offset + e.loaded; it.sentBytes = sent;
+            var p = size > 0 ? Math.round((sent / size) * 100) : 100;
+            it.fill.style.width = p + '%'; it.status.textContent = p + '%';
+            var elapsed = (Date.now() - it.startTime) / 1000;
+            if (elapsed > 0.4) {
+              var speed = e.loaded / elapsed; it.instantBps = speed;
+              if (!it.startedAt) it.startedAt = Date.now();
+              var totalElapsed = Math.max(.001,(Date.now()-it.startedAt)/1000);
+              var sessionBytes = Math.max(0, sent - Math.max(0, Number(it.sessionBaseBytes)||0));
+              it.avgBps = sessionBytes / totalElapsed;
+              it.speed.textContent = '↑ ' + fmtBytes(speed) + '/s · ' + t('avgSpeed') + ' ' + fmtBytes(it.avgBps) + '/s';
+              if (speed > 0 && sent < size) it.eta.textContent = fmtEta((size - sent) / speed);
             }
-            return resolve({ done: true, resp: resp }); // 2xx only on the final chunk
-          }
-          var code = '', off = null, bodyRetryAfter = null;
-          try {
-            var j = JSON.parse(xhr.responseText) || {};
-            code = j.error || '';
-            if (j.offset != null) off = Number(j.offset);
-            if (j.retryAfter != null) bodyRetryAfter = j.retryAfter;
-          } catch (_) {}
-          var retryAfterMs = parseRetryAfterMs(xhr.getResponseHeader && xhr.getResponseHeader('Retry-After'), bodyRetryAfter);
-          if (xhr.status === 409) {
-            if (isFatalCode(code, 409)) return resolve({ fatal: true, code: code });
-            // Chunk stored, more to go (or a resync): the server sent the offset.
-            if (off != null && off > offset) return resolve({ progress: true, offset: off });
-            return resolve({ retry: true, offset: off, retryAfterMs: retryAfterMs }); // no progress → recoverable retry
-          }
-          if (xhr.status === 413) {
-            if (code === 'file-too-large' || code === 'too-large') return resolve({ fatal: true, code: code });
-            if (chunkSize > MIN_CHUNK_SIZE) return resolve({ retry: true, offset: null, shrink: true, retryAfterMs: retryAfterMs });
-            return resolve({ fatal: true, code: code || 'too-large' });
-          }
-          if (isFatalCode(code, xhr.status)) return resolve({ fatal: true, code: code || ('http-' + xhr.status) });
-          return resolve({ retry: true, offset: null, shrink: xhr.status >= 500, retryAfterMs: retryAfterMs }); // other error: try to resume
-        };
-        xhr.onerror = function () {
-          if (it.state === 'cancelled') return resolve({ cancelled: true });
-          resolve({ retry: true, offset: null }); // network drop: resume
-        };
-        xhr.ontimeout = function () {
-          if (it.state === 'cancelled') return resolve({ cancelled: true });
-          resolve({ retry: true, offset: null, shrink: true });
-        };
-        // Body carries just this chunk: [offset, end).
-        xhr.send(it.upBlob.slice(offset, end));
+            updateOverallProgress();
+          };
+          xhr.onabort = function () { it.state = 'cancelled'; doneSlot({ cancelled: true }); };
+          xhr.onload = function () {
+            if (it.state === 'cancelled') return doneSlot({ cancelled: true });
+            if (xhr.status >= 200 && xhr.status < 300) {
+              var resp = null; try { resp = JSON.parse(xhr.responseText); } catch (_) {}
+              if (xhr.status === 202 && resp && (resp.pending || resp.finalizing)) {
+                return doneSlot({ pending: true });
+              }
+              return doneSlot({ done: true, resp: resp }); // 2xx only on the final chunk
+            }
+            var code = '', off = null, bodyRetryAfter = null;
+            try {
+              var j = JSON.parse(xhr.responseText) || {};
+              code = j.error || '';
+              if (j.offset != null) off = Number(j.offset);
+              if (j.retryAfter != null) bodyRetryAfter = j.retryAfter;
+            } catch (_) {}
+            var retryAfterMs = parseRetryAfterMs(xhr.getResponseHeader && xhr.getResponseHeader('Retry-After'), bodyRetryAfter);
+            if (xhr.status === 409) {
+              if (isFatalCode(code, 409)) return doneSlot({ fatal: true, code: code });
+              if (off != null && off > offset) return doneSlot({ progress: true, offset: off, elapsedMs: Date.now() - it.startTime });
+              return doneSlot({ retry: true, offset: off, retryAfterMs: retryAfterMs });
+            }
+            if (xhr.status === 413) {
+              if (code === 'file-too-large' || code === 'too-large') return doneSlot({ fatal: true, code: code });
+              if (chunkSize > MIN_CHUNK_SIZE) return doneSlot({ retry: true, offset: null, shrink: true, retryAfterMs: retryAfterMs });
+              return doneSlot({ fatal: true, code: code || 'too-large' });
+            }
+            if (isFatalCode(code, xhr.status)) return doneSlot({ fatal: true, code: code || ('http-' + xhr.status) });
+            return doneSlot({ retry: true, offset: null, shrink: xhr.status >= 500, retryAfterMs: retryAfterMs });
+          };
+          xhr.onerror = function () {
+            if (it.state === 'cancelled') return doneSlot({ cancelled: true });
+            doneSlot({ retry: true, offset: null });
+          };
+          xhr.ontimeout = function () {
+            if (it.state === 'cancelled') return doneSlot({ cancelled: true });
+            doneSlot({ retry: true, offset: null, shrink: true });
+          };
+          xhr.send(it.upBlob.slice(offset, end));
+        });
       });
     }
 
-    function pollFinalization() {
+    function pollFinalization(resumeFn) {
       it.fill.style.width = '100%';
       it.speed.textContent = ''; it.eta.textContent = '';
       it.status.textContent = t('finalizing') || 'Finalizing…';
@@ -894,7 +971,7 @@
               it.status.className = 'upstatus err';
               return;
             }
-            return loop(Math.min(st.offset || 0, size), 0);
+            return resumeFn(st);
           });
         });
       }
@@ -920,22 +997,23 @@
       it.speed.textContent = ''; it.eta.textContent = ''; if (resp) updateLimits(resp); updateOverallProgress();
     }
 
-    // Chunk loop: each accepted chunk advances the offset with a full retry budget;
-    // a recoverable failure backs off (honouring Retry-After and online state),
-    // re-syncs the offset without regressing to 0 on status errors, and retries.
+    // Sequential chunk loop (used for small files <= 8 MiB or server fallback).
     function loop(offset, failures) {
       return attempt(offset).then(function (r) {
         if (r.cancelled) return;
-        if (r.pending) return pollFinalization();
+        if (r.pending) return pollFinalization(function (st) { return loop(Math.min(st.offset || 0, size), 0); });
         if (r.done) return finishOk(r.resp);
         if (r.progress) {
           if (it.state === 'cancelled') return;
+          if (r.elapsedMs < 2500 && chunkSize < chunkCeil) {
+            chunkSize = Math.min(chunkCeil, chunkSize * 2);
+          }
           var o = Math.min(r.offset, size);
-          return loop(o, 0); // progress made → reset the retry budget
+          return loop(o, 0);
         }
         if (r.fatal) {
           clearMeta(it);
-          clearUploadId(it); // server discarded the partial on rejection
+          clearUploadId(it);
           it.state = 'error';
           it.status.textContent = serverReasonText(r.code);
           it.status.className = 'upstatus err';
@@ -943,14 +1021,15 @@
         }
         if (r.shrink && chunkSize > MIN_CHUNK_SIZE) {
           chunkSize = Math.max(MIN_CHUNK_SIZE, Math.floor(chunkSize / 2));
+          chunkCeil = chunkSize;
         }
         var nextFailures = failures + 1;
         if (nextFailures > RESUME_ATTEMPTS) {
           clearMeta(it);
           it.state = 'error';
-          it.status.textContent = t('error'); // .part is kept: a later run can still resume
+          it.status.textContent = t('error');
           it.status.className = 'upstatus err';
-          showProxyWarning(); // repeated network failures often mean a proxy misconfig
+          showProxyWarning();
           return;
         }
         it.speed.textContent = ''; it.eta.textContent = '';
@@ -969,24 +1048,256 @@
             if (!st || it.state === 'cancelled') return;
             var o = st.ok && st.offset != null ? Math.max(0, Math.min(Number(st.offset) || 0, size)) : offset;
             if (st.ok && st.complete && o >= size) return finishAlreadySent(st.response);
-            // offset==size but complete=false means a crash left a full .part. Send an
-            // empty finalization request so the server scans, commits and accounts it.
             return loop(o, nextFailures);
           });
+      });
+    }
+
+    // Parallel positioned chunk pool (?parallel=1): opens up to MAX_UPLOAD_STREAMS
+    // concurrent TCP streams across a single large file to saturate high-RTT WAN links.
+    function runParallel(initialRanges) {
+      var completedRanges = mergeRanges(initialRanges, null, null, size);
+      var completedBytes = rangesBytes(completedRanges, size);
+      var inFlightLoaded = Object.create(null);
+      var samples = [{ t: Date.now(), b: completedBytes }];
+      var lastUiAt = 0;
+      var consecutiveErrors = 0;
+      var stopReason = null;
+      var pendingRanges = missingRanges(completedRanges, size);
+      var retryQueue = [];
+      var rangeIdx = 0;
+      var nextCursor = pendingRanges.length ? pendingRanges[0][0] : size;
+
+      function currentSent() {
+        var extra = 0;
+        for (var k in inFlightLoaded) extra += inFlightLoaded[k];
+        return Math.min(size, completedBytes + extra);
+      }
+      function updateUi(force) {
+        var now = Date.now();
+        if (!force && now - lastUiAt < 180) return;
+        lastUiAt = now;
+        var sent = currentSent();
+        it.sentBytes = sent;
+        var p = size > 0 ? Math.min(100, Math.round((sent / size) * 100)) : 100;
+        it.fill.style.width = p + '%';
+        it.status.textContent = p + '%';
+        samples.push({ t: now, b: sent });
+        while (samples.length > 2 && now - samples[0].t > 3500) samples.shift();
+        var oldest = samples[0];
+        var dt = (now - oldest.t) / 1000;
+        if (dt >= 0.4 && sent > oldest.b) {
+          var speed = (sent - oldest.b) / dt;
+          it.instantBps = speed;
+          if (!it.startedAt) it.startedAt = now;
+          var totalElapsed = Math.max(0.001, (now - it.startedAt) / 1000);
+          var sessionBytes = Math.max(0, sent - Math.max(0, Number(it.sessionBaseBytes) || 0));
+          it.avgBps = sessionBytes / totalElapsed;
+          it.speed.textContent = '↑ ' + fmtBytes(speed) + '/s · ' + t('avgSpeed') + ' ' + fmtBytes(it.avgBps) + '/s';
+          if (speed > 0 && sent < size) it.eta.textContent = fmtEta((size - sent) / speed);
+        }
+        updateOverallProgress();
+      }
+      function nextSlice() {
+        if (retryQueue.length) return retryQueue.shift();
+        while (rangeIdx < pendingRanges.length) {
+          var r = pendingRanges[rangeIdx];
+          if (nextCursor < r[0]) nextCursor = r[0];
+          if (nextCursor >= r[1]) {
+            rangeIdx++;
+            if (rangeIdx < pendingRanges.length) nextCursor = pendingRanges[rangeIdx][0];
+            continue;
+          }
+          var start = nextCursor;
+          var end = Math.min(r[1], start + chunkSize);
+          nextCursor = end;
+          return { start: start, end: end, attempts: 0 };
+        }
+        return null;
+      }
+      function sendChunk(slice) {
+        return new Promise(function (resolve) {
+          if (it.state === 'cancelled') return resolve({ cancelled: true });
+          var key = slice.start + ':' + slice.end;
+          var startedAt = Date.now();
+          var xhr = new XMLHttpRequest();
+          it.xhr = xhr;
+          if (it.xhrs) it.xhrs.add(xhr);
+          var cleanup = function () {
+            delete inFlightLoaded[key];
+            if (it.xhrs) it.xhrs.delete(xhr);
+          };
+          xhr.open('POST', '/u/' + encodeURIComponent(token) + '/upload' + baseQs + '&offset=' + slice.start + '&parallel=1');
+          xhr.timeout = CHUNK_TIMEOUT_MS;
+          xhr.upload.onprogress = function (e) {
+            if (!e.lengthComputable || it.state === 'cancelled' || stopReason) return;
+            inFlightLoaded[key] = e.loaded;
+            updateUi(false);
+          };
+          xhr.onabort = function () { cleanup(); resolve({ cancelled: true }); };
+          xhr.onload = function () {
+            cleanup();
+            if (it.state === 'cancelled') return resolve({ cancelled: true });
+            if (xhr.status >= 200 && xhr.status < 300) {
+              var resp = null; try { resp = JSON.parse(xhr.responseText); } catch (_) {}
+              if (xhr.status === 202 && resp && (resp.pending || resp.finalizing)) {
+                return resolve({ pending: true });
+              }
+              if (resp && resp.complete === false && resp.parallel) {
+                return resolve({ chunkOk: true, elapsedMs: Date.now() - startedAt, ranges: resp.ranges });
+              }
+              return resolve({ done: true, resp: resp });
+            }
+            var code = '', bodyRetryAfter = null;
+            try {
+              var j = JSON.parse(xhr.responseText) || {};
+              code = j.error || '';
+              if (j.retryAfter != null) bodyRetryAfter = j.retryAfter;
+            } catch (_) {}
+            var retryAfterMs = parseRetryAfterMs(xhr.getResponseHeader && xhr.getResponseHeader('Retry-After'), bodyRetryAfter);
+            if (xhr.status === 409 && code === 'offset-mismatch') {
+              return resolve({ fallbackSequential: true });
+            }
+            if (xhr.status === 409) {
+              if (isFatalCode(code, 409)) return resolve({ fatal: true, code: code });
+              return resolve({ retry: true, retryAfterMs: Math.max(retryAfterMs, 400) });
+            }
+            if (xhr.status === 413) {
+              if (code === 'file-too-large' || code === 'too-large') return resolve({ fatal: true, code: code });
+              if (chunkSize > MIN_CHUNK_SIZE) return resolve({ retry: true, shrink: true, retryAfterMs: retryAfterMs });
+              return resolve({ fatal: true, code: code || 'too-large' });
+            }
+            if (isFatalCode(code, xhr.status)) return resolve({ fatal: true, code: code || ('http-' + xhr.status) });
+            return resolve({ retry: true, shrink: xhr.status >= 500, retryAfterMs: retryAfterMs });
+          };
+          xhr.onerror = function () { cleanup(); resolve(it.state === 'cancelled' ? { cancelled: true } : { retry: true }); };
+          xhr.ontimeout = function () { cleanup(); resolve(it.state === 'cancelled' ? { cancelled: true } : { retry: true, shrink: true }); };
+          xhr.send(it.upBlob.slice(slice.start, slice.end));
+        });
+      }
+
+      var workerCount = Math.min(MAX_UPLOAD_STREAMS, Math.max(2, Math.ceil(Math.max(1, size - completedBytes) / chunkSize)));
+      function abortSiblingXhrs() {
+        if (!it.xhrs || !it.xhrs.size) return;
+        it.xhrs.forEach(function (x) { try { x.abort(); } catch (_) {} });
+        it.xhrs.clear();
+      }
+      function worker() {
+        if (stopReason || it.state === 'cancelled') return Promise.resolve();
+        var slice = nextSlice();
+        if (!slice) return Promise.resolve();
+        return acquireUploadSlot().then(function () {
+          if (stopReason || it.state === 'cancelled') { releaseUploadSlot(); return null; }
+          return sendChunk(slice).then(function (r) { releaseUploadSlot(); return r; }, function (err) { releaseUploadSlot(); throw err; });
+        }).then(function (r) {
+          if (!r || stopReason || it.state === 'cancelled') return;
+          if (r.cancelled) { stopReason = { cancelled: true }; return; }
+          if (r.done) { stopReason = { done: true, resp: r.resp }; return; }
+          if (r.pending) { stopReason = { pending: true }; return; }
+          if (r.fallbackSequential) { stopReason = { fallbackSequential: true }; abortSiblingXhrs(); return; }
+          if (r.fatal) { stopReason = { fatal: true, code: r.code }; abortSiblingXhrs(); return; }
+          if (r.chunkOk) {
+            consecutiveErrors = 0;
+            completedRanges = Array.isArray(r.ranges)
+              ? mergeRanges(r.ranges, slice.start, slice.end, size)
+              : mergeRanges(completedRanges, slice.start, slice.end, size);
+            completedBytes = rangesBytes(completedRanges, size);
+            if (r.elapsedMs < 2500 && chunkSize < chunkCeil) {
+              chunkSize = Math.min(chunkCeil, chunkSize * 2);
+            }
+            updateUi(true);
+            return worker();
+          }
+          if (r.shrink && chunkSize > MIN_CHUNK_SIZE) {
+            chunkSize = Math.max(MIN_CHUNK_SIZE, Math.floor(chunkSize / 2));
+            chunkCeil = chunkSize;
+          }
+          slice.attempts++;
+          consecutiveErrors++;
+          if (slice.attempts > RESUME_ATTEMPTS || consecutiveErrors > RESUME_ATTEMPTS * 2) {
+            stopReason = { exhausted: true };
+            abortSiblingXhrs();
+            return;
+          }
+          if (slice.end - slice.start > chunkSize) {
+            for (var p = slice.start; p < slice.end; p += chunkSize) {
+              retryQueue.push({ start: p, end: Math.min(slice.end, p + chunkSize), attempts: slice.attempts });
+            }
+          } else {
+            retryQueue.push(slice);
+          }
+          var waitMs = backoffDelayMs(slice.attempts - 1, r.retryAfterMs);
+          return waitOnline(60000)
+            .then(function () { return new Promise(function (res) { setTimeout(res, waitMs); }); })
+            .then(worker);
+        });
+      }
+
+      var workers = [];
+      for (var w = 0; w < workerCount; w++) workers.push(worker());
+      return Promise.all(workers).then(function () {
+        if (it.state === 'cancelled' || (stopReason && stopReason.cancelled)) return;
+        if (stopReason && stopReason.done) return finishOk(stopReason.resp);
+        if (stopReason && stopReason.pending) {
+          return pollFinalization(function (st) { return runParallel(st.ranges || []); });
+        }
+        if (stopReason && stopReason.fatal) {
+          clearMeta(it);
+          clearUploadId(it);
+          it.state = 'error';
+          it.status.textContent = serverReasonText(stopReason.code);
+          it.status.className = 'upstatus err';
+          return;
+        }
+        if (stopReason && stopReason.exhausted) {
+          clearMeta(it);
+          it.state = 'error';
+          it.status.textContent = t('error');
+          it.status.className = 'upstatus err';
+          showProxyWarning();
+          return;
+        }
+        if (stopReason && stopReason.fallbackSequential) {
+          return fetchUploadStatus(id).then(function (st) {
+            if (it.state === 'cancelled') return;
+            if (st.ok && st.complete) return finishAlreadySent(st.response);
+            return loop(st.ok && st.offset != null ? Math.min(st.offset, size) : 0, 0);
+          });
+        }
+        return fetchUploadStatus(id).then(function (st) {
+          if (it.state === 'cancelled') return;
+          if (st.ok && st.complete) return finishOk(st.response);
+          if (st.ok && st.finalizing) return pollFinalization(function (s2) { return runParallel(s2.ranges || []); });
+          var remaining = missingRanges(st.ok && st.ranges ? st.ranges : completedRanges, size);
+          if (remaining.length) return runParallel(st.ok && st.ranges ? st.ranges : completedRanges);
+          return loop(size, 0);
+        });
       });
     }
 
     // Start from whatever the server already holds (covers resume-after-reload). A
     // brand-new id has nothing on the server, so skip the round-trip and start at 0;
     // if we're ever wrong the server replies 409 offset-mismatch and the loop resyncs.
-    var startAt = it.resumeCandidate ? fetchUploadStatus(id) : Promise.resolve({ ok: true, offset: 0, complete: false, response: null });
+    var startAt = it.resumeCandidate ? fetchUploadStatus(id) : Promise.resolve({ ok: true, offset: 0, receivedBytes: 0, ranges: [], parallelUpload: cfg.parallelUpload !== false, complete: false, response: null });
     return startAt.then(function (st) {
       if (it.state === 'cancelled') return;
-      var raw = st.ok && st.offset != null ? Math.max(0, Number(st.offset) || 0) : 0, o = Math.min(raw, size);
-      it.sentBytes = o; it.sessionBaseBytes = o; it.startedAt = Date.now();
-      if (st.ok && st.complete && o >= size) return finishAlreadySent(st.response);
-      if (o > 0) { it.status.textContent = t('resumedFrom') + ' ' + fmtBytes(o); it.resumeWasUsed = true; }
-      updateOverallProgress(); return loop(o, 0);
+      var received = st.ok ? Math.min(size, Math.max(Number(st.receivedBytes) || 0, Number(st.offset) || 0)) : 0;
+      it.sentBytes = received; it.sessionBaseBytes = received; it.startedAt = Date.now();
+      if (st.ok && st.complete && received >= size) return finishAlreadySent(st.response);
+      if (st.ok && st.finalizing) {
+        return pollFinalization(function (s2) {
+          return (cfg.parallelUpload !== false && size > CHUNK_SIZE)
+            ? runParallel(s2.ranges || [])
+            : loop(Math.min(s2.offset || 0, size), 0);
+        });
+      }
+      if (received > 0) { it.status.textContent = t('resumedFrom') + ' ' + fmtBytes(received); it.resumeWasUsed = true; }
+      updateOverallProgress();
+      if (cfg.parallelUpload !== false && size > CHUNK_SIZE) {
+        return runParallel(st.ok && Array.isArray(st.ranges) ? st.ranges : []);
+      }
+      var o = st.ok && st.offset != null ? Math.min(Math.max(0, Number(st.offset) || 0), size) : 0;
+      return loop(o, 0);
     });
   }
 

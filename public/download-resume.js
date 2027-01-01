@@ -3,6 +3,7 @@
 // Persistent, same-origin download manager for public Direct-Xfer pages.
 // Completed chunks live in IndexedDB, so closing/reopening the browser or an
 // installed PWA never forces the already-received bytes to be downloaded again.
+// Uses parallel Range workers to saturate high-latency (WAN / transatlantic) links.
 (function () {
   if (!('indexedDB' in window) || !('fetch' in window) || !('Blob' in window)) return;
 
@@ -16,6 +17,10 @@
   const DB_NAME = 'direct-xfer-downloads-v1';
   const TASKS = 'tasks', CHUNKS = 'chunks';
   const CHUNK_BYTES = 8 * 1024 * 1024;
+  const LARGE_CHUNK_BYTES = 16 * 1024 * 1024;
+  const LARGE_FILE_THRESHOLD = 128 * 1024 * 1024;
+  const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test((navigator && navigator.userAgent) || '');
+  const DOWNLOAD_CONCURRENCY = (IS_MOBILE || (navigator && navigator.deviceMemory && navigator.deviceMemory <= 2)) ? 3 : 6;
   const DB_TIMEOUT_MS = 8000;
   const CHUNK_DB_TIMEOUT_MS = 30000;
   const CHUNK_TIMEOUT_MS = 120000;
@@ -27,8 +32,11 @@
   const active = new Map();
   const leaseTimers = new Map();
   const pendingCleanupTimers = new Map();
+  const liveStats = new Map(); // taskId -> { bytes, bps, etaSec, samples }
+  const rowRefs = new Map();   // taskId -> { meta, bar }
   const instanceId = randomId();
   let panel = null, list = null;
+  let sharedDbPromise = null;
 
   function openDb() {
     return new Promise((resolve, reject) => {
@@ -54,24 +62,38 @@
       req.onblocked = () => { if (!settled) { settled = true; clearTimeout(timer); reject(new Error('indexeddb-blocked')); } };
     });
   }
-  async function transaction(storeNames, mode, run, timeoutMs = DB_TIMEOUT_MS) {
-    const db = await openDb();
-    try {
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(storeNames, mode);
-        let value, settled = false;
-        const timer = setTimeout(() => {
-          if (settled) return; settled = true;
-          try { tx.abort(); } catch (_) {}
-          reject(new Error('indexeddb-transaction-timeout'));
-        }, timeoutMs);
-        try { value = run(tx); }
-        catch (error) { settled = true; clearTimeout(timer); try { tx.abort(); } catch (_) {} reject(error); return; }
-        tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(value); } };
-        tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb')); } };
-        tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-abort')); } };
+  function getDb() {
+    if (!sharedDbPromise) {
+      sharedDbPromise = openDb().then((db) => {
+        db.onversionchange = () => {
+          sharedDbPromise = null;
+          try { db.close(); } catch (_) {}
+        };
+        db.onclose = () => { sharedDbPromise = null; };
+        return db;
+      }, (error) => {
+        sharedDbPromise = null;
+        throw error;
       });
-    } finally { db.close(); }
+    }
+    return sharedDbPromise;
+  }
+  async function transaction(storeNames, mode, run, timeoutMs = DB_TIMEOUT_MS) {
+    const db = await getDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeNames, mode);
+      let value, settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return; settled = true;
+        try { tx.abort(); } catch (_) {}
+        reject(new Error('indexeddb-transaction-timeout'));
+      }, timeoutMs);
+      try { value = run(tx); }
+      catch (error) { settled = true; clearTimeout(timer); try { tx.abort(); } catch (_) {} reject(error); return; }
+      tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(value); } };
+      tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb')); } };
+      tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-abort')); } };
+    });
   }
   function requestValue(request, timeoutMs = DB_TIMEOUT_MS) {
     return new Promise((resolve, reject) => {
@@ -83,33 +105,31 @@
   }
   function saveTask(task) { return transaction([TASKS], 'readwrite', (tx) => tx.objectStore(TASKS).put(task)); }
   async function updateTaskLease(id, claim) {
-    const db = await openDb();
-    try {
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction([TASKS], 'readwrite');
-        const store = tx.objectStore(TASKS);
-        let result = null, settled = false;
-        const timer = setTimeout(() => {
-          if (settled) return; settled = true;
-          try { tx.abort(); } catch (_) {}
-          reject(new Error('indexeddb-lease-timeout'));
-        }, DB_TIMEOUT_MS);
-        const req = store.get(id);
-        req.onsuccess = () => {
-          const task = req.result;
-          const now = Date.now();
-          if (!task) return;
-          if (task.leaseOwner && task.leaseOwner !== instanceId && Number(task.leaseUntil || 0) > now) return;
-          if (!claim && task.leaseOwner !== instanceId) return;
-          task.leaseOwner = instanceId; task.leaseUntil = now + LEASE_MS;
-          store.put(task); result = task;
-        };
-        req.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(req.error || new Error('indexeddb-lease')); } };
-        tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(result); } };
-        tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-lease')); } };
-        tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-lease-abort')); } };
-      });
-    } finally { db.close(); }
+    const db = await getDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction([TASKS], 'readwrite');
+      const store = tx.objectStore(TASKS);
+      let result = null, settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return; settled = true;
+        try { tx.abort(); } catch (_) {}
+        reject(new Error('indexeddb-lease-timeout'));
+      }, DB_TIMEOUT_MS);
+      const req = store.get(id);
+      req.onsuccess = () => {
+        const task = req.result;
+        const now = Date.now();
+        if (!task) return;
+        if (task.leaseOwner && task.leaseOwner !== instanceId && Number(task.leaseUntil || 0) > now) return;
+        if (!claim && task.leaseOwner !== instanceId) return;
+        task.leaseOwner = instanceId; task.leaseUntil = now + LEASE_MS;
+        store.put(task); result = task;
+      };
+      req.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(req.error || new Error('indexeddb-lease')); } };
+      tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(result); } };
+      tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-lease')); } };
+      tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-lease-abort')); } };
+    });
   }
   function claimTask(id) { return updateTaskLease(id, true); }
   function renewTaskLease(id) { return updateTaskLease(id, false); }
@@ -125,115 +145,106 @@
     return task;
   }
   async function allTasks() {
-    const db = await openDb();
-    try {
-      const tx = db.transaction([TASKS], 'readonly');
-      return await requestValue(tx.objectStore(TASKS).getAll());
-    } finally { db.close(); }
+    const db = await getDb();
+    const tx = db.transaction([TASKS], 'readonly');
+    return await requestValue(tx.objectStore(TASKS).getAll());
   }
   function saveChunk(taskId, index, blob) {
     return transaction([CHUNKS], 'readwrite', (tx) => tx.objectStore(CHUNKS).put({ taskId, index, blob }), CHUNK_DB_TIMEOUT_MS);
   }
   async function taskChunks(taskId) {
-    const db = await openDb();
-    try {
-      const tx = db.transaction([CHUNKS], 'readonly');
-      const rows = await requestValue(tx.objectStore(CHUNKS).index('taskId').getAll(IDBKeyRange.only(taskId)), CHUNK_DB_TIMEOUT_MS);
-      return rows.sort((a, b) => a.index - b.index);
-    } finally { db.close(); }
+    const db = await getDb();
+    const tx = db.transaction([CHUNKS], 'readonly');
+    const rows = await requestValue(tx.objectStore(CHUNKS).index('taskId').getAll(IDBKeyRange.only(taskId)), CHUNK_DB_TIMEOUT_MS);
+    return rows.sort((a, b) => a.index - b.index);
   }
   async function listTaskChunkIndices(taskId) {
-    const db = await openDb();
-    try {
-      return await new Promise((resolve, reject) => {
-        let settled = false;
-        const indices = [];
-        const tx = db.transaction([CHUNKS], 'readonly');
-        const timer = setTimeout(() => {
-          if (settled) return; settled = true;
-          try { tx.abort(); } catch (_) {}
-          reject(new Error('indexeddb-transaction-timeout'));
-        }, CHUNK_DB_TIMEOUT_MS);
-        const cursor = tx.objectStore(CHUNKS).index('taskId').openKeyCursor(IDBKeyRange.only(taskId));
-        cursor.onsuccess = () => {
-          const row = cursor.result;
-          if (row) {
-            const pk = row.primaryKey;
-            if (Array.isArray(pk) && Number.isSafeInteger(pk[1])) indices.push(pk[1]);
-            row.continue();
-          }
-        };
-        cursor.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(cursor.error || new Error('indexeddb')); } };
-        tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(indices.sort((a, b) => a - b)); } };
-        tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb')); } };
-        tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-abort')); } };
-      });
-    } finally { db.close(); }
+    const db = await getDb();
+    return await new Promise((resolve, reject) => {
+      let settled = false;
+      const indices = [];
+      const tx = db.transaction([CHUNKS], 'readonly');
+      const timer = setTimeout(() => {
+        if (settled) return; settled = true;
+        try { tx.abort(); } catch (_) {}
+        reject(new Error('indexeddb-transaction-timeout'));
+      }, CHUNK_DB_TIMEOUT_MS);
+      const cursor = tx.objectStore(CHUNKS).index('taskId').openKeyCursor(IDBKeyRange.only(taskId));
+      cursor.onsuccess = () => {
+        const row = cursor.result;
+        if (row) {
+          const pk = row.primaryKey;
+          if (Array.isArray(pk) && Number.isSafeInteger(pk[1])) indices.push(pk[1]);
+          row.continue();
+        }
+      };
+      cursor.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(cursor.error || new Error('indexeddb')); } };
+      tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(indices.sort((a, b) => a - b)); } };
+      tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb')); } };
+      tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-abort')); } };
+    });
   }
   async function getTaskChunk(taskId, index) {
-    const db = await openDb();
-    try {
-      const tx = db.transaction([CHUNKS], 'readonly');
-      return await requestValue(tx.objectStore(CHUNKS).get([taskId, index]), CHUNK_DB_TIMEOUT_MS);
-    } finally { db.close(); }
+    const db = await getDb();
+    const tx = db.transaction([CHUNKS], 'readonly');
+    return await requestValue(tx.objectStore(CHUNKS).get([taskId, index]), CHUNK_DB_TIMEOUT_MS);
   }
   async function removeTask(id) {
     cancelPendingCleanup(id);
     const controller = active.get(id); if (controller) controller.abort(); active.delete(id);
+    liveStats.delete(id);
+    rowRefs.delete(id);
     stopLeaseHeartbeat(id);
-    const db = await openDb();
-    try {
-      await new Promise((resolve, reject) => {
-        let settled = false;
-        const tx = db.transaction([TASKS, CHUNKS], 'readwrite');
-        const timer = setTimeout(() => {
-          if (settled) return; settled = true;
-          try { tx.abort(); } catch (_) {}
-          reject(new Error('indexeddb-transaction-timeout'));
-        }, CHUNK_DB_TIMEOUT_MS);
-        tx.objectStore(TASKS).delete(id);
-        const index = tx.objectStore(CHUNKS).index('taskId');
-        const cursor = index.openKeyCursor(IDBKeyRange.only(id));
-        cursor.onsuccess = () => { const row = cursor.result; if (row) { tx.objectStore(CHUNKS).delete(row.primaryKey); row.continue(); } };
-        tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
-        tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb')); } };
-        tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-abort')); } };
-      });
-    } finally { db.close(); }
+    const db = await getDb();
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const tx = db.transaction([TASKS, CHUNKS], 'readwrite');
+      const timer = setTimeout(() => {
+        if (settled) return; settled = true;
+        try { tx.abort(); } catch (_) {}
+        reject(new Error('indexeddb-transaction-timeout'));
+      }, CHUNK_DB_TIMEOUT_MS);
+      tx.objectStore(TASKS).delete(id);
+      const index = tx.objectStore(CHUNKS).index('taskId');
+      const cursor = index.openKeyCursor(IDBKeyRange.only(id));
+      cursor.onsuccess = () => { const row = cursor.result; if (row) { tx.objectStore(CHUNKS).delete(row.primaryKey); row.continue(); } };
+      tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
+      tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb')); } };
+      tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-abort')); } };
+    });
     requestRender();
   }
   async function clearAllTasks() {
     pendingCleanupTimers.forEach((timer) => clearTimeout(timer)); pendingCleanupTimers.clear();
     active.forEach((controller) => { try { controller.abort(); } catch (_) {} });
-    active.clear(); leaseTimers.forEach((timer) => clearInterval(timer)); leaseTimers.clear();
+    active.clear(); liveStats.clear(); rowRefs.clear();
+    leaseTimers.forEach((timer) => clearInterval(timer)); leaseTimers.clear();
     await transaction([TASKS, CHUNKS], 'readwrite', (tx) => {
       tx.objectStore(TASKS).clear(); tx.objectStore(CHUNKS).clear();
     }, CHUNK_DB_TIMEOUT_MS);
     requestRender();
   }
   async function clearTaskChunks(id) {
-    const db = await openDb();
-    try {
-      await new Promise((resolve, reject) => {
-        let settled = false;
-        const tx = db.transaction([CHUNKS], 'readwrite');
-        const timer = setTimeout(() => {
-          if (settled) return; settled = true;
-          try { tx.abort(); } catch (_) {}
-          reject(new Error('indexeddb-transaction-timeout'));
-        }, CHUNK_DB_TIMEOUT_MS);
-        const index = tx.objectStore(CHUNKS).index('taskId');
-        const cursor = index.openKeyCursor(IDBKeyRange.only(id));
-        cursor.onsuccess = () => {
-          const row = cursor.result;
-          if (row) { tx.objectStore(CHUNKS).delete(row.primaryKey); row.continue(); }
-        };
-        cursor.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(cursor.error || new Error('indexeddb')); } };
-        tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
-        tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb')); } };
-        tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-abort')); } };
-      });
-    } finally { db.close(); }
+    const db = await getDb();
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const tx = db.transaction([CHUNKS], 'readwrite');
+      const timer = setTimeout(() => {
+        if (settled) return; settled = true;
+        try { tx.abort(); } catch (_) {}
+        reject(new Error('indexeddb-transaction-timeout'));
+      }, CHUNK_DB_TIMEOUT_MS);
+      const index = tx.objectStore(CHUNKS).index('taskId');
+      const cursor = index.openKeyCursor(IDBKeyRange.only(id));
+      cursor.onsuccess = () => {
+        const row = cursor.result;
+        if (row) { tx.objectStore(CHUNKS).delete(row.primaryKey); row.continue(); }
+      };
+      cursor.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(cursor.error || new Error('indexeddb')); } };
+      tx.oncomplete = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
+      tx.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb')); } };
+      tx.onabort = () => { if (!settled) { settled = true; clearTimeout(timer); reject(tx.error || new Error('indexeddb-abort')); } };
+    });
   }
   function randomId() {
     const bytes = new Uint8Array(24); crypto.getRandomValues(bytes);
@@ -251,6 +262,22 @@
     const units = ['KB','MB','GB','TB']; let value = n, unit = -1;
     do { value /= 1024; unit++; } while (value >= 1024 && unit < units.length - 1);
     return value.toFixed(value >= 10 ? 1 : 2) + ' ' + units[unit];
+  }
+  function fmtEta(sec) {
+    if (!Number.isFinite(sec) || sec <= 0) return '';
+    sec = Math.ceil(sec);
+    if (sec < 60) return sec + 's';
+    const m = Math.floor(sec / 60), s = sec % 60;
+    if (m < 60) return m + 'm ' + s + 's';
+    return Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+  }
+  function taskChunkSize(task) {
+    const n = Number(task && task.chunkSize);
+    return Number.isSafeInteger(n) && n >= 1024 * 1024 ? n : CHUNK_BYTES;
+  }
+  function preferredChunkSize(total) {
+    if (!IS_MOBILE && total >= LARGE_FILE_THRESHOLD) return LARGE_CHUNK_BYTES;
+    return CHUNK_BYTES;
   }
   function isRetryableStatus(status) {
     return status === 408 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
@@ -296,16 +323,37 @@
     list = document.createElement('div'); list.className = 'dx-resume-list';
     panel.append(head, list); document.body.appendChild(panel); return panel;
   }
+  function formatMetaText(task) {
+    const live = liveStats.get(task.id);
+    const bytes = live ? Math.min(task.total || 0, Math.max(Number(task.offset) || 0, live.bytes || 0)) : (Number(task.offset) || 0);
+    const pct = task.total ? Math.min(100, Math.floor(bytes * 100 / task.total)) : 0;
+    if (task.status === 'ready') return `${human(task.total)} / ${human(task.total)} · ${T.ready}`;
+    if (task.status === 'failed') return `${human(bytes)} / ${human(task.total)} · ${task.error || T.failed}`;
+    if (task.status === 'paused') return `${human(bytes)} / ${human(task.total)} · ${T.paused}`;
+    const speedBit = live && live.bps > 0 ? ` · ↓ ${human(live.bps)}/s${live.etaSec > 0 ? ' · ~' + fmtEta(live.etaSec) : ''}` : '';
+    return `${human(bytes)} / ${human(task.total)} · ${pct}%${speedBit}`;
+  }
+  function updateLiveRowDom(task) {
+    const ref = rowRefs.get(task.id);
+    if (!ref) return;
+    const live = liveStats.get(task.id);
+    const bytes = live ? Math.min(task.total || 0, Math.max(Number(task.offset) || 0, live.bytes || 0)) : (Number(task.offset) || 0);
+    ref.bar.max = Math.max(1, task.total || 1);
+    ref.bar.value = Math.max(0, bytes);
+    ref.meta.textContent = formatMetaText(task);
+  }
   async function render() {
     const tasks = (await allTasks()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
-    ensurePanel(); list.textContent = ''; panel.hidden = !tasks.length;
+    ensurePanel(); list.textContent = ''; rowRefs.clear(); panel.hidden = !tasks.length;
     tasks.forEach((task) => {
       const row = document.createElement('div'); row.className = 'dx-resume-row';
       const name = document.createElement('strong'); name.textContent = task.name || 'download';
       const meta = document.createElement('div'); meta.className = 'dx-resume-meta';
-      const pct = task.total ? Math.min(100, Math.floor((Number(task.offset) || 0) * 100 / task.total)) : 0;
-      meta.textContent = `${human(task.offset)} / ${human(task.total)} · ${task.status === 'ready' ? T.ready : task.status === 'failed' ? (task.error || T.failed) : task.status === 'paused' ? T.paused : pct + '%'}`;
-      const bar = document.createElement('progress'); bar.max = Math.max(1, task.total || 1); bar.value = Math.max(0, task.offset || 0);
+      meta.textContent = formatMetaText(task);
+      const live = liveStats.get(task.id);
+      const shownBytes = live ? Math.min(task.total || 0, Math.max(Number(task.offset) || 0, live.bytes || 0)) : (Number(task.offset) || 0);
+      const bar = document.createElement('progress'); bar.max = Math.max(1, task.total || 1); bar.value = Math.max(0, shownBytes);
+      rowRefs.set(task.id, { meta, bar });
       const actions = document.createElement('div'); actions.className = 'dx-resume-actions';
       const primary = document.createElement('button'); primary.type = 'button'; primary.className = 'btn ghost sm';
       const leasedElsewhere = task.leaseOwner && task.leaseOwner !== instanceId && Number(task.leaseUntil || 0) > Date.now();
@@ -320,6 +368,7 @@
   function requestRender() { render().catch(function () {}); }
   async function pause(task) {
     const controller = active.get(task.id); if (controller) controller.abort(); active.delete(task.id);
+    liveStats.delete(task.id);
     stopLeaseHeartbeat(task.id);
     task.status = 'paused'; task.updatedAt = Date.now(); clearTaskLease(task); await saveTask(task); requestRender();
   }
@@ -374,6 +423,30 @@
       await saveTask(task); requestRender();
     }
   }
+  async function readResponseBlobWithProgress(response, expected, onBytes) {
+    if (!response.body || typeof response.body.getReader !== 'function') {
+      const blob = await response.blob();
+      onBytes(blob.size);
+      return blob;
+    }
+    const reader = response.body.getReader();
+    const parts = [];
+    let received = 0;
+    try {
+      while (true) {
+        const step = await reader.read();
+        if (step.done) break;
+        if (step.value && step.value.byteLength) {
+          parts.push(step.value);
+          received += step.value.byteLength;
+          onBytes(received);
+        }
+      }
+    } finally {
+      try { reader.releaseLock(); } catch (_) {}
+    }
+    return new Blob(parts, { type:'application/octet-stream' });
+  }
   async function run(task) {
     if (active.has(task.id)) return;
     try { task = await claimTask(task.id); }
@@ -405,113 +478,249 @@
       });
     }, LEASE_HEARTBEAT_MS));
     try {
-      task.status = 'running'; task.error = ''; task.updatedAt = Date.now(); await saveTask(task); requestRender();
-      let consecutiveRetries = 0;
+      task.status = 'running'; task.error = ''; task.updatedAt = Date.now();
+      await saveTask(task);
+      await render();
       let restartCount = 0;
-      while (task.offset < task.total) {
-        if (!(await ensureLease())) { leaseLost = true; throw new DOMException('lease-lost', 'AbortError'); }
-        const start = task.offset, end = Math.min(task.total - 1, start + CHUNK_BYTES - 1);
-        const headers = { Range:`bytes=${start}-${end}`, 'X-Direct-Xfer-Resume-Id':task.id };
-        if (task.etag) headers['If-Range'] = task.etag;
-        const chunkController = new AbortController();
-        let chunkTimedOut = false;
-        const forwardAbort = () => { try { chunkController.abort(); } catch (_) {} };
-        controller.signal.addEventListener('abort', forwardAbort, { once:true });
-        const chunkTimer = setTimeout(() => {
-          chunkTimedOut = true;
-          try { chunkController.abort(); } catch (_) {}
-        }, CHUNK_TIMEOUT_MS);
-        let response, blob;
+
+      for (;;) {
+        const chunkBytes = taskChunkSize(task);
+        const totalChunks = Math.ceil(task.total / chunkBytes);
+        const savedIndices = await listTaskChunkIndices(task.id);
+        const savedSet = new Set(savedIndices);
+        const chunkLen = (idx) => {
+          const s = idx * chunkBytes;
+          return Math.max(0, Math.min(task.total - s, chunkBytes));
+        };
+        let completedBytes = 0;
+        const missing = [];
+        for (let idx = 0; idx < totalChunks; idx++) {
+          if (savedSet.has(idx)) completedBytes += chunkLen(idx);
+          else missing.push(idx);
+        }
+        task.offset = completedBytes;
+        if (!missing.length) break;
+
+        const inFlight = new Map();
+        const stat = { bytes:completedBytes, bps:0, etaSec:0, samples:[{ t:Date.now(), b:completedBytes }] };
+        liveStats.set(task.id, stat);
+        let lastDomAt = 0;
+        const refreshLive = (force = false) => {
+          const now = Date.now();
+          if (!force && now - lastDomAt < 180) return;
+          lastDomAt = now;
+          let extra = 0;
+          inFlight.forEach((n) => { extra += n; });
+          const cur = Math.min(task.total, completedBytes + extra);
+          stat.bytes = cur;
+          stat.samples.push({ t:now, b:cur });
+          while (stat.samples.length > 2 && now - stat.samples[0].t > 3500) stat.samples.shift();
+          const dt = (now - stat.samples[0].t) / 1000;
+          if (dt >= 0.4 && cur > stat.samples[0].b) {
+            stat.bps = (cur - stat.samples[0].b) / dt;
+            stat.etaSec = stat.bps > 0 && cur < task.total ? (task.total - cur) / stat.bps : 0;
+          }
+          updateLiveRowDom(task);
+        };
+
+        const batchController = new AbortController();
+        const forwardMainAbort = () => { try { batchController.abort(); } catch (_) {} };
+        controller.signal.addEventListener('abort', forwardMainAbort, { once:true });
+
+        let cursor = 0;
+        let restartRequested = null;
+        let restartSessionRequested = false;
+        let fatalError = null;
+        let saveTaskChain = Promise.resolve();
+        let lastTaskSaveAt = 0;
+        const persistTaskThrottled = (force) => {
+          const now = Date.now();
+          if (!force && now - lastTaskSaveAt < 1000) return saveTaskChain;
+          lastTaskSaveAt = now;
+          task.offset = completedBytes;
+          task.updatedAt = now;
+          saveTaskChain = saveTaskChain.then(() => saveTask(task)).catch(() => {});
+          return saveTaskChain;
+        };
+
+        const worker = async () => {
+          while (!fatalError && !restartRequested && !restartSessionRequested && !batchController.signal.aborted) {
+            const idx = cursor < missing.length ? missing[cursor++] : -1;
+            if (idx < 0) return;
+            const start = idx * chunkBytes;
+            const end = Math.min(task.total - 1, start + chunkBytes - 1);
+            const expected = end - start + 1;
+            let consecutiveRetries = 0;
+
+            for (;;) {
+              if (fatalError || restartRequested || restartSessionRequested || batchController.signal.aborted) return;
+              if (leaseLost) throw new DOMException('lease-lost', 'AbortError');
+              const headers = { Range:`bytes=${start}-${end}`, 'X-Direct-Xfer-Resume-Id':task.id };
+              if (task.etag) headers['If-Range'] = task.etag;
+              const chunkController = new AbortController();
+              let chunkTimedOut = false;
+              const forwardAbort = () => { try { chunkController.abort(); } catch (_) {} };
+              batchController.signal.addEventListener('abort', forwardAbort, { once:true });
+              const chunkTimer = setTimeout(() => {
+                chunkTimedOut = true;
+                try { chunkController.abort(); } catch (_) {}
+              }, CHUNK_TIMEOUT_MS);
+              let response, blob;
+              try {
+                response = await fetch(task.url, { headers, credentials:'same-origin', cache:'no-store', signal:chunkController.signal });
+                // Inspect HTTP status BEFORE content-type / x-direct-xfer-resumable so
+                // transient 429/5xx proxy/error HTML pages or mid-transfer errors never
+                // trigger native-fallback deletion of already-downloaded IndexedDB chunks.
+                if (response.status === 409) {
+                  let error = {}; try { error = await response.json(); } catch (_) {}
+                  if (error.error === 'resume-unavailable-one-time') {
+                    if (completedBytes === 0) throw Object.assign(new Error(T.native), { native:true });
+                    throw new Error(T.native);
+                  }
+                  if (error.error === 'resume-id-conflict' || error.error === 'resume-already-complete') {
+                    restartSessionRequested = true;
+                    try { batchController.abort(); } catch (_) {}
+                    return;
+                  }
+                  throw new Error(error.error || 'resume-conflict');
+                }
+                if (isRetryableStatus(response.status)) {
+                  try { if (response.body) await response.body.cancel(); } catch (_) {}
+                  throw Object.assign(new Error('HTTP ' + response.status), {
+                    retryable:true,
+                    retryAfterMs:parseRetryAfterMs(response.headers),
+                  });
+                }
+                if (!(response.status === 206 || response.status === 200)) {
+                  try { if (response.body) await response.body.cancel(); } catch (_) {}
+                  throw new Error('HTTP ' + response.status);
+                }
+                if (/text\/html/i.test(response.headers.get('content-type') || '') || response.headers.get('x-direct-xfer-resumable') !== '1') {
+                  try { if (response.body) await response.body.cancel(); } catch (_) {}
+                  if (completedBytes === 0) throw Object.assign(new Error(T.native), { native:true });
+                  throw new Error(T.failed);
+                }
+                const responseResumeId = String(response.headers.get('x-direct-xfer-resume-id') || '').toLowerCase();
+                if (responseResumeId && responseResumeId !== task.id) {
+                  try { if (response.body) await response.body.cancel(); } catch (_) {}
+                  throw new Error('resume-id-mismatch');
+                }
+                if (response.status === 200) {
+                  // If-Range mismatch means the source changed. Do not materialize an
+                  // unexpected full multi-gigabyte body in memory; cancel it and restart
+                  // cleanly with the new validator/size.
+                  try { if (response.body) await response.body.cancel(); } catch (_) {}
+                  const replacementTotal = Number(response.headers.get('content-length'));
+                  if (!Number.isSafeInteger(replacementTotal) || replacementTotal <= 0) throw new Error('invalid-file-size');
+                  if (!restartRequested) {
+                    restartRequested = {
+                      total:replacementTotal,
+                      etag:response.headers.get('etag') || '',
+                      name:filenameFrom(response.headers, task.name),
+                    };
+                  }
+                  try { batchController.abort(); } catch (_) {}
+                  return;
+                }
+                const contentRange = /^bytes\s+(\d+)-(\d+)\/(\d+)$/i.exec(String(response.headers.get('content-range') || ''));
+                if (!contentRange || Number(contentRange[1]) !== start || Number(contentRange[2]) !== end || Number(contentRange[3]) !== task.total) {
+                  try { if (response.body) await response.body.cancel(); } catch (_) {}
+                  throw new Error('invalid-content-range');
+                }
+                blob = await readResponseBlobWithProgress(response, expected, (n) => {
+                  inFlight.set(idx, n);
+                  refreshLive(false);
+                });
+                if (blob.size !== expected) throw Object.assign(new Error('incomplete-range'), { retryable:true });
+              } catch (chunkError) {
+                inFlight.delete(idx);
+                if (controller.signal.aborted || batchController.signal.aborted) {
+                  if (restartRequested || restartSessionRequested || fatalError) return;
+                  throw chunkError;
+                }
+                const isTransient = chunkTimedOut || !!(chunkError && chunkError.retryable) || (chunkError && chunkError.name === 'TypeError');
+                if (!isTransient) {
+                  if (!fatalError) fatalError = chunkError;
+                  try { batchController.abort(); } catch (_) {}
+                  return;
+                }
+                consecutiveRetries += 1;
+                if (consecutiveRetries > MAX_CHUNK_RETRIES) {
+                  if (!fatalError) fatalError = chunkTimedOut ? new Error('chunk-timeout') : chunkError;
+                  try { batchController.abort(); } catch (_) {}
+                  return;
+                }
+                const delayMs = (chunkError && chunkError.retryAfterMs) || Math.min(30000, 1000 * Math.pow(2, consecutiveRetries - 1));
+                try { await waitBackoff(delayMs, batchController.signal); }
+                catch (waitErr) {
+                  if (restartRequested || restartSessionRequested || fatalError) return;
+                  throw waitErr;
+                }
+                continue;
+              } finally {
+                clearTimeout(chunkTimer);
+                batchController.signal.removeEventListener('abort', forwardAbort);
+              }
+              if (batchController.signal.aborted || leaseLost) {
+                inFlight.delete(idx);
+                if (leaseLost) throw new DOMException('lease-lost', 'AbortError');
+                return;
+              }
+              await saveChunk(task.id, idx, blob);
+              inFlight.delete(idx);
+              completedBytes += blob.size;
+              task.etag = response.headers.get('etag') || task.etag;
+              persistTaskThrottled(false);
+              refreshLive(true);
+              break;
+            }
+          }
+        };
+
+        const workerCount = Math.max(1, Math.min(DOWNLOAD_CONCURRENCY, missing.length));
+        const workers = [];
+        for (let w = 0; w < workerCount; w++) workers.push(worker());
         try {
-          response = await fetch(task.url, { headers, credentials:'same-origin', cache:'no-store', signal:chunkController.signal });
-          // Inspect HTTP status BEFORE content-type / x-direct-xfer-resumable so
-          // transient 429/5xx proxy/error HTML pages or mid-transfer errors never
-          // trigger native-fallback deletion of already-downloaded IndexedDB chunks.
-          if (response.status === 409) {
-            let error = {}; try { error = await response.json(); } catch (_) {}
-            if (error.error === 'resume-unavailable-one-time') {
-              if (task.offset === 0) throw Object.assign(new Error(T.native), { native:true });
-              throw new Error(T.native);
-            }
-            if (error.error === 'resume-id-conflict' || error.error === 'resume-already-complete') {
-              const restartAnchor = { href:task.url, getAttribute:(name) => name === 'download' ? task.name : null };
-              await removeTask(task.id);
-              await begin(restartAnchor);
-              return;
-            }
-            throw new Error(error.error || 'resume-conflict');
-          }
-          if (isRetryableStatus(response.status)) {
-            try { if (response.body) await response.body.cancel(); } catch (_) {}
-            throw Object.assign(new Error('HTTP ' + response.status), {
-              retryable:true,
-              retryAfterMs:parseRetryAfterMs(response.headers),
-            });
-          }
-          if (!(response.status === 206 || response.status === 200)) {
-            try { if (response.body) await response.body.cancel(); } catch (_) {}
-            throw new Error('HTTP ' + response.status);
-          }
-          if (/text\/html/i.test(response.headers.get('content-type') || '') || response.headers.get('x-direct-xfer-resumable') !== '1') {
-            try { if (response.body) await response.body.cancel(); } catch (_) {}
-            if (task.offset === 0) throw Object.assign(new Error(T.native), { native:true });
-            throw new Error(T.failed);
-          }
-          const responseResumeId = String(response.headers.get('x-direct-xfer-resume-id') || '').toLowerCase();
-          if (responseResumeId && responseResumeId !== task.id) {
-            try { if (response.body) await response.body.cancel(); } catch (_) {}
-            throw new Error('resume-id-mismatch');
-          }
-          if (response.status === 200) {
-            // If-Range mismatch means the source changed. Do not materialize an
-            // unexpected full multi-gigabyte body in memory; cancel it and restart
-            // cleanly with the new validator/size.
-            try { if (response.body) await response.body.cancel(); } catch (_) {}
-            restartCount += 1;
-            if (restartCount > MAX_RESTARTS) throw new Error(T.changed);
-            const replacementTotal = Number(response.headers.get('content-length'));
-            if (!Number.isSafeInteger(replacementTotal) || replacementTotal <= 0) throw new Error('invalid-file-size');
-            await clearTaskChunks(task.id);
-            task.total = replacementTotal; task.offset = 0;
-            task.etag = response.headers.get('etag') || '';
-            task.name = filenameFrom(response.headers, task.name);
-            task.updatedAt = Date.now(); await saveTask(task); requestRender();
-            consecutiveRetries = 0;
-            continue;
-          }
-          const contentRange = /^bytes\s+(\d+)-(\d+)\/(\d+)$/i.exec(String(response.headers.get('content-range') || ''));
-          if (!contentRange || Number(contentRange[1]) !== start || Number(contentRange[2]) !== end || Number(contentRange[3]) !== task.total) {
-            try { if (response.body) await response.body.cancel(); } catch (_) {}
-            throw new Error('invalid-content-range');
-          }
-          blob = await response.blob();
-          const expected = end - start + 1;
-          if (blob.size !== expected) throw Object.assign(new Error('incomplete-range'), { retryable:true });
-        } catch (chunkError) {
-          if (controller.signal.aborted) throw chunkError;
-          const isTransient = chunkTimedOut || !!(chunkError && chunkError.retryable) || (chunkError && chunkError.name === 'TypeError');
-          if (!isTransient) throw chunkError;
-          consecutiveRetries += 1;
-          if (consecutiveRetries > MAX_CHUNK_RETRIES) {
-            throw chunkTimedOut ? new Error('chunk-timeout') : chunkError;
-          }
-          const delayMs = (chunkError && chunkError.retryAfterMs) || Math.min(30000, 1000 * Math.pow(2, consecutiveRetries - 1));
-          await waitBackoff(delayMs, controller.signal);
-          continue;
+          await Promise.all(workers);
         } finally {
-          clearTimeout(chunkTimer);
-          controller.signal.removeEventListener('abort', forwardAbort);
+          controller.signal.removeEventListener('abort', forwardMainAbort);
+          await saveTaskChain;
+        }
+
+        if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        if (restartSessionRequested) {
+          const restartAnchor = { href:task.url, getAttribute:(name) => name === 'download' ? task.name : null };
+          await removeTask(task.id);
+          await begin(restartAnchor);
+          return;
+        }
+        if (fatalError) throw fatalError;
+        if (restartRequested) {
+          restartCount += 1;
+          if (restartCount > MAX_RESTARTS) throw new Error(T.changed);
+          await clearTaskChunks(task.id);
+          task.total = restartRequested.total;
+          task.chunkSize = preferredChunkSize(task.total);
+          task.offset = 0;
+          task.etag = restartRequested.etag;
+          task.name = restartRequested.name;
+          task.updatedAt = Date.now();
+          await saveTask(task);
+          requestRender();
+          continue;
         }
         if (!(await ensureLease())) { leaseLost = true; throw new DOMException('lease-lost', 'AbortError'); }
-        await saveChunk(task.id, Math.floor(start / CHUNK_BYTES), blob);
-        task.offset = start + blob.size; task.updatedAt = Date.now(); task.etag = response.headers.get('etag') || task.etag;
-        consecutiveRetries = 0;
-        restartCount = 0;
-        await saveTask(task); requestRender();
+        task.offset = completedBytes;
+        task.updatedAt = Date.now();
+        await saveTask(task);
+        if (completedBytes >= task.total) break;
       }
-      task.status = 'ready'; task.updatedAt = Date.now(); clearTaskLease(task);
+
+      liveStats.delete(task.id);
+      task.offset = task.total; task.status = 'ready'; task.updatedAt = Date.now(); clearTaskLease(task);
       await saveTask(task); active.delete(task.id); stopLeaseHeartbeat(task.id); requestRender();
     } catch (error) {
+      liveStats.delete(task.id);
       active.delete(task.id); stopLeaseHeartbeat(task.id);
       if (error && error.name === 'AbortError') {
         if (leaseLostByError) {
@@ -553,7 +762,7 @@
     if (existing) { requestRender(); if (existing.status !== 'ready') run(existing); return; }
     const task = {
       id:randomId(), url:url.href, name:filenameFrom(head.headers, anchor.getAttribute('download') || url.pathname.split('/').pop()),
-      total, offset:0, etag, status:'paused', createdAt:Date.now(), updatedAt:Date.now(),
+      total, chunkSize:preferredChunkSize(total), offset:0, etag, status:'paused', createdAt:Date.now(), updatedAt:Date.now(),
     };
     await saveTask(task); requestRender(); run(task);
   }
@@ -566,6 +775,6 @@
   });
   window.addEventListener('pageshow', () => { requestRender(); });
   window.DirectXferDownloads = Object.freeze({ clearAll:clearAllTasks });
-  setInterval(() => { render().catch(function () {}); }, 15000);
+  setInterval(() => { if (active.size === 0) render().catch(function () {}); }, 15000);
   requestRender();
 })();

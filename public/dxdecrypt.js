@@ -64,8 +64,17 @@
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+  function fmtSpeed(bps) {
+    if (!isFinite(bps) || bps <= 0) return '';
+    var u = ['B/s', 'KB/s', 'MB/s', 'GB/s'], i = 0;
+    while (bps >= 1024 && i < u.length - 1) { bps /= 1024; i++; }
+    return bps.toFixed(i ? 1 : 0) + ' ' + u[i];
+  }
   function decryptViaRanges(encUrl, totalSize, validator, writableStream) {
     var resumeId = 'enc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test((navigator && navigator.userAgent) || '');
+    var prefetch = (isMobile || (navigator && navigator.deviceMemory && navigator.deviceMemory <= 2)) ? 2 : 4;
+    var startedAt = Date.now();
     function readSlice(start, end) {
       var attempt = 0;
       function tryFetch() {
@@ -105,11 +114,17 @@
       }
       return tryFetch();
     }
-    var opts = writableStream ? {
-      onChunk: function (u8) { return writableStream.write(u8); },
-    } : {};
+    var opts = {
+      windowSize: 8 * 1024 * 1024,
+      prefetch: prefetch,
+    };
+    if (writableStream) {
+      opts.onChunk = function (u8) { return writableStream.write(u8); };
+    }
     return C.decryptRange(readSlice, totalSize, getKey, function (f) {
-      say(S.working);
+      var elapsed = (Date.now() - startedAt) / 1000;
+      var sp = elapsed >= 0.4 ? fmtSpeed((f * totalSize) / elapsed) : '';
+      say((S.working || 'Decrypting…') + (sp ? ' · ' + Math.round(f * 100) + '% · ↓ ' + sp : ''));
       setBar(f);
     }, opts);
   }

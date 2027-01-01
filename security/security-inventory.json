@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T06:27:42.976Z",
-  "version": "1.73.1",
+  "generatedAt": "2027-01-01T19:37:01.639Z",
+  "version": "1.74.0",
   "categories": {
     "crypto": [
       {
@@ -520,12 +520,12 @@
       },
       {
         "file": "lib/server/download-service.js",
-        "line": 200,
+        "line": 201,
         "text": "return crypto.createHash('sha256').update(["
       },
       {
         "file": "lib/server/download-service.js",
-        "line": 207,
+        "line": 208,
         "text": "return `\"dx-${crypto.createHash('sha256').update(raw).digest('base64url').slice(0, 24)}\"`;"
       },
       {
@@ -930,27 +930,27 @@
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 549,
+        "line": 556,
         "text": "const nonce = crypto.randomBytes(24).toString('hex'), ranges = makeDedupeRanges(size, nonce);"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 845,
+        "line": 918,
         "text": "stagedPart = path.join(dir, '.dxstage-' + crypto.randomBytes(8).toString('hex'));"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 880,
+        "line": 953,
         "text": "replacedBackup = target + '.dxreplace-' + crypto.randomBytes(5).toString('hex');"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1113,
+        "line": 1452,
         "text": "target = path.join(pendingReal, 'tmp-' + crypto.randomBytes(8).toString('hex'));"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1335,
+        "line": 1674,
         "text": "appendReceptionThreadMessage(s, { id: crypto.randomBytes(8).toString('hex'), at: Date.now(), from: 'visitor', name: name || null, text, ip, country: geo.country || null, flag: geo.flag || '🌐', read: false });"
       },
       {
@@ -1170,7 +1170,7 @@
       },
       {
         "file": "lib/server/upload-reception-service.js",
-        "line": 1215,
+        "line": 1236,
         "text": "const digest = crypto.createHash('sha256').update(nonce + ':' + i).digest('hex').slice(0, 16);"
       },
       {
@@ -1245,22 +1245,22 @@
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 45,
+        "line": 52,
         "text": "return [dir, `${base}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}${ext}`].filter(Boolean).join('/');"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 178,
+        "line": 211,
         "text": "? `${stem}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}${ext}`"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 179,
+        "line": 212,
         "text": ": `${dir}/${stem}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}${ext}`;"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 381,
+        "line": 423,
         "text": "const part = id ? d.partPath(s, id) : path.join(d.PARTS_DIR, `web-${s.id}-${crypto.randomBytes(10).toString('hex')}.part`);"
       },
       {
@@ -1702,6 +1702,31 @@
         "file": "test/helpers/asvs-l3-fixture.js",
         "line": 49,
         "text": "const source = `#!/usr/bin/env node\\n'use strict';\\nconst crypto=require('crypto');\\nconst req=JSON.parse(require('fs').readFileSync(0,'utf8'));\\nconst dataKey=Buffer.alloc(32,11), hmacKey=Buffer.alloc(32,22);\\nconst self=${JSON.stringify(s"
+      },
+      {
+        "file": "test/high-rtt-transfer-throughput.test.js",
+        "line": 33,
+        "text": "return crypto.createHash('sha256').update(buf).digest('hex');"
+      },
+      {
+        "file": "test/high-rtt-transfer-throughput.test.js",
+        "line": 395,
+        "text": "const payload = crypto.randomBytes(64 * 1024);"
+      },
+      {
+        "file": "test/high-rtt-transfer-throughput.test.js",
+        "line": 520,
+        "text": "const payload = crypto.randomBytes(256 * 1024 + 137);"
+      },
+      {
+        "file": "test/high-rtt-transfer-throughput.test.js",
+        "line": 552,
+        "text": "const payload2 = crypto.randomBytes(120 * 1024);"
+      },
+      {
+        "file": "test/high-rtt-transfer-throughput.test.js",
+        "line": 732,
+        "text": "const payload = crypto.randomBytes(150 * 1024);"
       },
       {
         "file": "test/http-pwa-lifecycle-application-refactor-1.70.6.test.js",
@@ -2529,57 +2554,57 @@
       },
       {
         "file": "public/download-resume.js",
-        "line": 7,
+        "line": 8,
         "text": "if (!('indexedDB' in window) || !('fetch' in window) || !('Blob' in window)) return;"
       },
       {
         "file": "public/download-resume.js",
-        "line": 426,
+        "line": 570,
         "text": "response = await fetch(task.url, { headers, credentials:'same-origin', cache:'no-store', signal:chunkController.signal });"
       },
       {
         "file": "public/download-resume.js",
-        "line": 537,
+        "line": 746,
         "text": "try { head = await fetch(url.href, { method:'HEAD', credentials:'same-origin', cache:'no-store' }); }"
       },
       {
         "file": "public/dxcollab.js",
-        "line": 125,
+        "line": 193,
         "text": "return fetch('/c/' + encodeURIComponent(token) + '/list?sub=' + encodeURIComponent(curSub), { credentials: 'same-origin' })"
       },
       {
         "file": "public/dxcollab.js",
-        "line": 145,
+        "line": 213,
         "text": "fetch('/c/' + encodeURIComponent(token) + '/delete', {"
       },
       {
         "file": "public/dxcollab.js",
-        "line": 171,
+        "line": 239,
         "text": "fetch('/c/' + encodeURIComponent(token) + '/folder', {"
       },
       {
         "file": "public/dxcollab.js",
-        "line": 259,
+        "line": 370,
         "text": "return fetch('/c/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), {"
       },
       {
         "file": "public/dxdecrypt.js",
-        "line": 78,
+        "line": 87,
         "text": "return fetch(encUrl, { credentials: 'same-origin', headers: headers })"
       },
       {
         "file": "public/dxdecrypt.js",
-        "line": 125,
+        "line": 140,
         "text": "// instead of a single-shot non-resumable fetch that buffers 2x file size."
       },
       {
         "file": "public/dxdecrypt.js",
-        "line": 127,
+        "line": 142,
         "text": "? fetch(encUrl, { method: 'HEAD', credentials: 'same-origin', headers: { 'X-Direct-Xfer-Client': 'dxdecrypt' } })"
       },
       {
         "file": "public/dxdecrypt.js",
-        "line": 155,
+        "line": 170,
         "text": "return fetch(encUrl, {"
       },
       {
@@ -2639,22 +2664,27 @@
       },
       {
         "file": "public/reception.js",
-        "line": 597,
+        "line": 433,
+        "text": "fetch('/u/' + encodeURIComponent(token) + '/upload-cancel?id=' + encodeURIComponent(it.upId), {"
+      },
+      {
+        "file": "public/reception.js",
+        "line": 668,
         "text": "return fetch('/u/' + encodeURIComponent(token) + '/upload-status?id=' + encodeURIComponent(id), {"
       },
       {
         "file": "public/reception.js",
-        "line": 710,
+        "line": 785,
         "text": "return fetch('/u/' + encodeURIComponent(token) + '/duplicate-check?sha256=' + encodeURIComponent(it.sha256), { credentials:'same-origin', cache:'no-store' })"
       },
       {
         "file": "public/reception.js",
-        "line": 1121,
+        "line": 1432,
         "text": "fetch('/u/' + encodeURIComponent(tk) + '/thread', { credentials: 'same-origin', cache: 'no-store' })"
       },
       {
         "file": "public/reception.js",
-        "line": 1134,
+        "line": 1445,
         "text": "fetch('/u/' + encodeURIComponent(tk) + '/thread', {"
       },
       {
@@ -3183,6 +3213,16 @@
         "text": "const client=new GoogleOAuthBrokerClient({baseUrl:'https://oauth.example.test',version:'1.67.30',fetch:async()=>new Response(JSON.stringify(brokerResponse(GOOGLE_DRIVE_SCOPE_MAP.full)),{status:201,headers:{'content-type':'application/json'}"
       },
       {
+        "file": "test/high-rtt-transfer-throughput.test.js",
+        "line": 38,
+        "text": "const req = http.request({"
+      },
+      {
+        "file": "test/high-rtt-transfer-throughput.test.js",
+        "line": 608,
+        "text": "const slowChunkReq = http.request({"
+      },
+      {
         "file": "test/nodemailer-security-1.71.48.test.js",
         "line": 15,
         "text": "assert.equal(pkg.dependencies.nodemailer, '^9.1.1');"
@@ -3540,7 +3580,7 @@
       {
         "file": "test/pwa-admin-features-15-19-21-1.64.0.test.js",
         "line": 196,
-        "text": "const asset = await fetch(base + '/app/admin-audit-connectors.js?v=505');"
+        "text": "const asset = await fetch(base + '/app/admin-audit-connectors.js?v=506');"
       },
       {
         "file": "test/pwa-admin-features-15-19-21-1.64.0.test.js",
@@ -3590,7 +3630,7 @@
       {
         "file": "test/pwa-admin-features-3-7-1.64.0.test.js",
         "line": 218,
-        "text": "const publicAsset = await fetch(base + '/app/admin-advanced.js?v=505');"
+        "text": "const publicAsset = await fetch(base + '/app/admin-advanced.js?v=506');"
       },
       {
         "file": "test/pwa-admin-features-3-7-1.64.0.test.js",
@@ -3680,12 +3720,12 @@
       {
         "file": "test/pwa-mobile-features-24-25-27-29-31-42-45-46-47-1.64.0.test.js",
         "line": 150,
-        "text": "const mod = await fetch(base + '/app/mobile-intelligence.js?v=505');"
+        "text": "const mod = await fetch(base + '/app/mobile-intelligence.js?v=506');"
       },
       {
         "file": "test/pwa-mobile-features-24-25-27-29-31-42-45-46-47-1.64.0.test.js",
         "line": 154,
-        "text": "const r = await fetch(base + '/app/' + name + '?v=505');"
+        "text": "const r = await fetch(base + '/app/' + name + '?v=506');"
       },
       {
         "file": "test/pwa-routes-refactor.test.js",
@@ -4187,7 +4227,7 @@
       {
         "file": "lib/server/admin-share-routes.js",
         "line": 2368,
-        "text": "const ws = fs.createWriteStream(part, { flags: onDisk > 0 ? 'a' : 'w', mode: 0o600 });"
+        "text": "const ws = fs.createWriteStream(part, { flags: onDisk > 0 ? 'a' : 'w', mode: 0o600, highWaterMark: 1024 * 1024 });"
       },
       {
         "file": "lib/server/admin-share-routes.js",
@@ -4202,7 +4242,7 @@
       {
         "file": "lib/server/admin-share-routes.js",
         "line": 2442,
-        "text": "const ws = fs.createWriteStream(dest, { mode: 0o600 });"
+        "text": "const ws = fs.createWriteStream(dest, { mode: 0o600, highWaterMark: 1024 * 1024 });"
       },
       {
         "file": "lib/server/admin-share-routes.js",
@@ -4396,133 +4436,118 @@
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 195,
+        "line": 202,
         "text": "try { await fs.promises.unlink(file); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 350,
+        "line": 357,
         "text": "if (st.isDirectory()) { freed = await folderBytes(abs); await fs.promises.rm(abs, { recursive: true, force: true }); }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 351,
+        "line": 358,
         "text": "else { freed = st.size; await fs.promises.unlink(abs); }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 453,
+        "line": 460,
         "text": "await fs.promises.copyFile(source, target, fs.constants.COPYFILE_FICLONE || 0);"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 455,
+        "line": 462,
         "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 472,
+        "line": 479,
         "text": "try { await fs.promises.unlink(outcome.target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 489,
+        "line": 496,
         "text": "try { await fs.promises.unlink(outcome.target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 498,
+        "line": 505,
         "text": "if (id) { try { await fs.promises.unlink(partPath(s, id)); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 653,
-        "text": "try { await fs.promises.unlink(partPath(s, id)); }"
+        "line": 641,
+        "text": "fs.unlink(rangesSidecarPath(part), () => {});"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 771,
+        "line": 648,
+        "text": "try { await fs.promises.writeFile(rangesSidecarPath(part), payload, { mode: 0o600 }); } catch (_) {}"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 723,
+        "text": "try { await fs.promises.unlink(rangesSidecarPath(part)); } catch (_) {}"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 724,
+        "text": "try { await fs.promises.unlink(part); }"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 844,
         "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 801,
+        "line": 874,
         "text": "if (!pending.ok) { try { await fs.promises.unlink(part); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 821,
+        "line": 894,
         "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 846,
+        "line": 919,
         "text": "await fs.promises.copyFile(part, stagedPart);"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 881,
+        "line": 954,
         "text": "try { await fs.promises.rename(target, replacedBackup); }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 888,
+        "line": 961,
         "text": "await fs.promises.rename(moveSource, target);"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 890,
+        "line": 963,
         "text": "try { await fs.promises.copyFile(moveSource, target); await fs.promises.unlink(moveSource); }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 892,
+        "line": 965,
         "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 893,
+        "line": 966,
         "text": "if (replacedBackup) { try { await fs.promises.rename(replacedBackup, target); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 904,
+        "line": 977,
         "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 905,
+        "line": 978,
         "text": "if (replacedBackup) { try { await fs.promises.rename(replacedBackup, target); } catch (_) {} }"
-      },
-      {
-        "file": "lib/server/reception-collaboration-routes.js",
-        "line": 922,
-        "text": "try { await fs.promises.unlink(part); } catch (_) {}"
-      },
-      {
-        "file": "lib/server/reception-collaboration-routes.js",
-        "line": 950,
-        "text": "try { await fs.promises.unlink(target); } catch (_) {}"
-      },
-      {
-        "file": "lib/server/reception-collaboration-routes.js",
-        "line": 951,
-        "text": "try { await fs.promises.rename(outcome.replacedBackup, target); } catch (_) {}"
-      },
-      {
-        "file": "lib/server/reception-collaboration-routes.js",
-        "line": 962,
-        "text": "if (outcome.usedStaged) { try { await fs.promises.unlink(part); } catch (_) {} }"
-      },
-      {
-        "file": "lib/server/reception-collaboration-routes.js",
-        "line": 964,
-        "text": "if (outcome.replacedBackup) { try { await fs.promises.unlink(outcome.replacedBackup); } catch (_) {} }"
-      },
-      {
-        "file": "lib/server/reception-collaboration-routes.js",
-        "line": 980,
-        "text": "if (stagedPart) { try { await fs.promises.unlink(stagedPart); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
@@ -4531,42 +4556,92 @@
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1039,
-        "text": "const ws = fs.createWriteStream(part, { flags: 'a' }); // append from the current offset"
+        "line": 1023,
+        "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1043,
-        "text": "const removeNow = () => { fs.unlink(part, () => {}); };"
+        "line": 1024,
+        "text": "try { await fs.promises.rename(outcome.replacedBackup, target); } catch (_) {}"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1127,
-        "text": "const ws = fs.createWriteStream(target, { flags: 'w' });"
+        "line": 1035,
+        "text": "if (outcome.usedStaged) { try { await fs.promises.unlink(part); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1132,
+        "line": 1037,
+        "text": "if (outcome.replacedBackup) { try { await fs.promises.unlink(outcome.replacedBackup); } catch (_) {} }"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1053,
+        "text": "if (stagedPart) { try { await fs.promises.unlink(stagedPart); } catch (_) {} }"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1093,
+        "text": "try { await fs.promises.unlink(part); } catch (_) {}"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1099,
+        "text": "try { await fs.promises.unlink(part); } catch (_) {}"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1186,
+        "text": "const ws = fs.createWriteStream(part, { flags: 'r+', start: reqOffset, mode: 0o600, highWaterMark: 1024 * 1024 });"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1194,
+        "text": "try { fs.rmSync(part, { force: true }); } catch (_) { fs.unlink(part, () => {}); }"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1334,
+        "text": "try { await fs.promises.unlink(part); } catch (_) {}"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1378,
+        "text": "const ws = fs.createWriteStream(part, { flags: 'a', highWaterMark: 1024 * 1024 }); // append from the current offset"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1382,
+        "text": "const removeNow = () => { removeRangesSidecar(part); fs.unlink(part, () => {}); };"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1466,
+        "text": "const ws = fs.createWriteStream(target, { flags: 'w', highWaterMark: 1024 * 1024 });"
+      },
+      {
+        "file": "lib/server/reception-collaboration-routes.js",
+        "line": 1471,
         "text": "const removeNow = () => { fs.unlink(target, () => {}); };"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1172,
+        "line": 1511,
         "text": "fs.unlink(target, () => {});"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1193,
+        "line": 1532,
         "text": "else { try { await fs.promises.unlink(target); } catch (_) {} }"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1226,
+        "line": 1565,
         "text": "fs.unlink(target, () => {});"
       },
       {
         "file": "lib/server/reception-collaboration-routes.js",
-        "line": 1257,
+        "line": 1596,
         "text": "try { await fs.promises.unlink(target); } catch (_) {}"
       },
       {
@@ -4821,37 +4896,67 @@
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 228,
-        "text": "if (removePart) { try { await fs.promises.unlink(part); } catch (_) {} }"
+        "line": 170,
+        "text": "function removeRangesSidecar(part) { if (part) fs.unlink(rangesSidecarPath(part), () => {}); }"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 325,
+        "line": 176,
+        "text": "try { await fs.promises.writeFile(rangesSidecarPath(part), payload, { mode: 0o600 }); } catch (_) {}"
+      },
+      {
+        "file": "lib/web-storage-writable.js",
+        "line": 264,
         "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 385,
-        "text": "if (offset > total) { try { await fs.promises.unlink(part); } catch (_) {} req.resume(); return res.status(409).json({ error:'upload-size-mismatch', offset:0 }); }"
+        "line": 364,
+        "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 403,
-        "text": "const ws = fs.createWriteStream(part, { flags:offset ? 'a' : 'w', mode:0o600 });"
+        "line": 452,
+        "text": "try { await fs.promises.unlink(part); } catch (_) {}"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 408,
+        "line": 458,
+        "text": "try { await fs.promises.unlink(part); } catch (_) {}"
+      },
+      {
+        "file": "lib/web-storage-writable.js",
+        "line": 544,
+        "text": "const ws = fs.createWriteStream(part, { flags:'r+', start:reqOffset, mode:0o600, highWaterMark:1024 * 1024 });"
+      },
+      {
+        "file": "lib/web-storage-writable.js",
+        "line": 552,
+        "text": "try { fs.rmSync(part, { force:true }); } catch (_) { try { fs.unlink(part, () => {}); } catch (__) {} }"
+      },
+      {
+        "file": "lib/web-storage-writable.js",
+        "line": 692,
+        "text": "if (offset > total) { removeRangesSidecar(part); try { await fs.promises.unlink(part); } catch (_) {} req.resume(); return res.status(409).json({ error:'upload-size-mismatch', offset:0 }); }"
+      },
+      {
+        "file": "lib/web-storage-writable.js",
+        "line": 710,
+        "text": "const ws = fs.createWriteStream(part, { flags:offset ? 'a' : 'w', mode:0o600, highWaterMark:1024 * 1024 });"
+      },
+      {
+        "file": "lib/web-storage-writable.js",
+        "line": 716,
         "text": "catch (_) { try { fs.unlink(part, () => {}); } catch (_) {} }"
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 413,
+        "line": 721,
         "text": "// asynchronous unlink.  Otherwise defer removal until close."
       },
       {
         "file": "lib/web-storage-writable.js",
-        "line": 471,
+        "line": 779,
         "text": "if (!uploadId) { try { await fs.promises.unlink(part); } catch (_) {} }"
       },
       {

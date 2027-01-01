@@ -1,6 +1,6 @@
 {
   "name": "direct-xfer-public-oauth-broker",
-  "version": "1.72.8",
+  "version": "1.73.0",
   "private": true,
   "type": "module",
   "scripts": {

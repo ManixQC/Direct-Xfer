@@ -11,7 +11,7 @@
              product-version="${version}"
              file-version="${launcherFileVersion}.0"
              company-name="Direct-Xfer"
-             copyright="Copyright © Direct-Xfer 2026"
+             copyright="Copyright © Direct-Xfer 2027"
              original-filename="Direct-Xfer.exe">
       <authenticode-sign hash-algorithm="sha256" description="Direct-Xfer" description-url="https://github.com/ManixQC/Direct-Xfer" />
     </pe-file>
@@ -20,7 +20,7 @@
              product-version="${version}"
              file-version="${serverHostFileVersion}.0"
              company-name="Direct-Xfer"
-             copyright="Copyright © Direct-Xfer 2026"
+             copyright="Copyright © Direct-Xfer 2027"
              original-filename="Direct-Xfer.ServerHost.exe">
       <authenticode-sign hash-algorithm="sha256" description="Direct-Xfer" description-url="https://github.com/ManixQC/Direct-Xfer" />
     </pe-file>

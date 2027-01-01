@@ -41,7 +41,7 @@ All signed Direct-Xfer PE files enforce:
 - Product name: `Direct-Xfer`
 - Product version: the same current Direct-Xfer release version for every signed binary in that build
 - Company: `Direct-Xfer`
-- Copyright: `Copyright © Direct-Xfer 2026`
+- Copyright: `Copyright © Direct-Xfer 2027`
 - Original filename: enforced per artifact
 
 Launcher and ServerHost `FileVersion` values are component-scoped and may remain stable when only application/runtime content changes. Their common `ProductVersion` is always the current Direct-Xfer release for the signing build.

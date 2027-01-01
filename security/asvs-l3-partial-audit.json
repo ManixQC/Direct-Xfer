@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-01T19:37:14.477Z",
-  "version": "1.74.0",
-  "sourceTreeSha256": "434933fda8701b48d661795bcc1bbd4d12bab7b4066fa9f441d9e93b77ca6745",
+  "generatedAt": "2027-01-01T20:15:46.000Z",
+  "version": "1.74.1",
+  "sourceTreeSha256": "ad5865212f7ce2253cfef8e9155d9707877546a912ed905cb9e4ea1c0d164df5",
   "filesScanned": 128,
   "scope": [
     "server.js",
@@ -1285,22 +1285,32 @@
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 110,
+          "line": 99,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 147,
+          "line": 136,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 147,
+          "line": 136,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 152,
+          "line": 141,
+          "token": "html-sink"
+        },
+        {
+          "file": "pwa/admin-advanced.js",
+          "line": 142,
+          "token": "html-sink"
+        },
+        {
+          "file": "pwa/admin-advanced.js",
+          "line": 151,
           "token": "html-sink"
         },
         {
@@ -1310,22 +1320,32 @@
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 162,
+          "line": 154,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 164,
+          "line": 155,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 165,
+          "line": 156,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 166,
+          "line": 157,
+          "token": "html-sink"
+        },
+        {
+          "file": "pwa/admin-advanced.js",
+          "line": 158,
+          "token": "html-sink"
+        },
+        {
+          "file": "pwa/admin-advanced.js",
+          "line": 163,
           "token": "html-sink"
         },
         {
@@ -1335,7 +1355,7 @@
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 168,
+          "line": 167,
           "token": "html-sink"
         },
         {
@@ -1345,17 +1365,7 @@
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 174,
-          "token": "html-sink"
-        },
-        {
-          "file": "pwa/admin-advanced.js",
-          "line": 178,
-          "token": "html-sink"
-        },
-        {
-          "file": "pwa/admin-advanced.js",
-          "line": 178,
+          "line": 176,
           "token": "html-sink"
         },
         {
@@ -1364,88 +1374,78 @@
           "token": "html-sink"
         },
         {
-          "file": "pwa/admin-advanced.js",
-          "line": 187,
-          "token": "html-sink"
-        },
-        {
-          "file": "pwa/admin-advanced.js",
-          "line": 191,
+          "file": "pwa/admin-audit-connectors.js",
+          "line": 81,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 82,
+          "line": 85,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 86,
+          "line": 107,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 108,
+          "line": 107,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 108,
+          "line": 107,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 108,
+          "line": 109,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 110,
+          "line": 115,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 116,
+          "line": 115,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 116,
+          "line": 117,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 118,
+          "line": 117,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 118,
+          "line": 125,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 126,
+          "line": 128,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 129,
+          "line": 128,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 129,
+          "line": 132,
           "token": "html-sink"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 133,
-          "token": "html-sink"
-        },
-        {
-          "file": "pwa/admin-audit-connectors.js",
-          "line": 133,
+          "line": 132,
           "token": "html-sink"
         },
         {
@@ -11125,17 +11125,17 @@
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 121,
+          "line": 110,
           "token": "concurrency-control"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 174,
+          "line": 163,
           "token": "concurrency-control"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 221,
+          "line": 210,
           "token": "concurrency-control"
         },
         {
@@ -13505,97 +13505,97 @@
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 137,
+          "line": 126,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 137,
+          "line": 126,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 137,
+          "line": 126,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 137,
+          "line": 126,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 140,
+          "line": 129,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 140,
+          "line": 129,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 140,
+          "line": 129,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 194,
+          "line": 183,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 194,
+          "line": 183,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 194,
+          "line": 183,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 194,
+          "line": 183,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 194,
+          "line": 183,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 209,
+          "line": 198,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 217,
+          "line": 206,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 217,
+          "line": 206,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 223,
+          "line": 212,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 224,
+          "line": 213,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 240,
+          "line": 229,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 240,
+          "line": 229,
           "token": "lifecycle"
         },
         {
@@ -13620,27 +13620,27 @@
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 112,
+          "line": 111,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 112,
+          "line": 111,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 135,
+          "line": 134,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 135,
+          "line": 134,
           "token": "lifecycle"
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 139,
+          "line": 138,
           "token": "lifecycle"
         },
         {
@@ -15345,17 +15345,17 @@
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 137,
+          "line": 126,
           "token": "outbound"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 140,
+          "line": 129,
           "token": "outbound"
         },
         {
           "file": "pwa/admin-advanced.js",
-          "line": 194,
+          "line": 183,
           "token": "outbound"
         },
         {
@@ -15365,7 +15365,7 @@
         },
         {
           "file": "pwa/admin-audit-connectors.js",
-          "line": 112,
+          "line": 111,
           "token": "outbound"
         },
         {

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-01T19:37:14.282Z",
+  "generatedAt": "2027-01-01T20:15:45.803Z",
   "scope": [
     "server.js",
     "lib",
@@ -10,7 +10,7 @@
     "oauth-broker/cloudflare-worker/src"
   ],
   "filesScanned": 128,
-  "regexLiteralEstimate": 4586,
+  "regexLiteralEstimate": 4588,
   "decoderInventory": [
     {
       "file": "lib/assets/oauth-broker-worker.mjs",
@@ -49,7 +49,7 @@
     },
     {
       "file": "pwa/admin-audit-connectors.js",
-      "line": 111,
+      "line": 110,
       "hash": "dc2c1374ff111cd4"
     },
     {

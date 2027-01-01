@@ -5,7 +5,7 @@
   "serialNumber": "urn:uuid:d71f0f18-27c9-48e3-89be-6002d3a4f87d",
   "version": 1,
   "metadata": {
-    "timestamp": "2027-01-01T03:05:00Z",
+    "timestamp": "2027-01-01T06:28:00Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -19,13 +19,13 @@
       }
     ],
     "component": {
-      "bom-ref": "direct-xfer@1.73.0",
+      "bom-ref": "direct-xfer@1.73.1",
       "type": "library",
       "name": "Direct-Xfer",
-      "version": "1.73.0",
+      "version": "1.73.1",
       "scope": "required",
       "description": "Direct-Xfer — direct HTTP file sharing, no third-party server. Web interface, revocable shares, automatic IP detection and port testing.",
-      "purl": "pkg:npm/direct-xfer@1.73.0",
+      "purl": "pkg:npm/direct-xfer@1.73.1",
       "properties": [
         {
           "name": "cdx:npm:package:path",
@@ -7254,7 +7254,7 @@
   ],
   "dependencies": [
     {
-      "ref": "direct-xfer@1.73.0",
+      "ref": "direct-xfer@1.73.1",
       "dependsOn": [
         "archiver@8.0.0",
         "express@4.22.3",

@@ -124,8 +124,8 @@ namespace DirectXfer.WindowsServerHost
         private static readonly IDictionary<string, string> CriticalRuntimeSha256 =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
-                { "package.json", "05581dfd8ca729d3387b1a735bfdfdc7bf93a6f9a95eb5bb38e22a9217408523" },
-                { "package-lock.json", "7865973d3ba5d924b1e852a9f152cdc59987df2ff3cd27d2de9d1536cf2e06bf" },
+                { "package.json", "d58df13d39a5e512527f3600ec53e5c3cf343a393b726b3c60f5e247a2ceb09a" },
+                { "package-lock.json", "79e5dbc29acb46df7dc5b1a44b809d8d8b5970444b437b0c092badc9a4168f3b" },
                 { "server.js", "3c3e5d2fb770c3030f328795d3d16963df095d45c76ea0a10016e842ec2e9ccd" },
                 { "lib/core-utils.js", "5b80d10afa030ccf8ebff5eb70147e4216f4a095821633be6f89aa11b73e2550" },
                 { "lib/server/config.js", "f88fe20d2b244a02191b6c7695af3f267d604609128786710a3455066fd5fe9f" },
@@ -213,14 +213,14 @@ namespace DirectXfer.WindowsServerHost
                 { "lib/server/notification-center-service.js", "ea19300a7f24fc42c5db39c0fd3e3a23c74a6104957b3e23f0cec05493dbac53" },
                 { "lib/server/pwa-notification-service.js", "408ff37bc00c481be61cfa85960bc0170bb4845b87105cf4dbf36e08f97a54b5" },
                 { "public/app.js", "6b0c83d5dd6df046fa8838629772162b5cc700b42bd58d31378d613f8f85bea9" },
-                { "pwa/app.js", "87aa67838249aa4650aa1485c72426efc5156d40deb393465a5d7c819f88ba5c" },
+                { "pwa/app.js", "0ccaa1dee1a7a0d61ea57c83852b9c0467c8906a887479b38269eea520a3ee5e" },
                 { "lib/dlp-utils.js", "0d8f768c3457ec713199ce9e82f9483be21df2ea01dce6ead26675d240fde768" },
                 { "lib/fd-utils.js", "947deee8d45440f49c4497621b8479f1a92ff4703789099b24aae4a81dd29bb5" },
                 { "pwa/dlp-local.js", "91512db0dc4b70ab296b5984c6d7f50e532ca5b9fe5b74759279dd536b900529" },
                 { "lib/storage-connectors.js", "90cc270a3e713b11460d950d013eee737b5aaaf8cb01d53db75ef3e8f4184e91" },
                 { "lib/web-storage-share.js", "90f9a4db2d06675b14ba0db513e0c38847da6cdf9c36fa9f3ea0acc9b254dc61" },
                 { "lib/web-storage-writable.js", "be2ec0cd4af1cbac67913fbff2af4eb02f01e6056af9ec909a3b217922eca0c6" },
-                { "public/index.html", "6d0e9595bcde3757d411096cc7b81e279524f5e9eea572793dcc05212405cda7" },
+                { "public/index.html", "26ee30b8953bbd287b4da398e8f93c9b765bc064b970b59554fc231dd9a934e7" },
                 { "public/theme-init.js", "f9cf54c5ca7007f29570f6e517524af50da90ed3ae2a8af15100d5d7ef9752d8" },
                 { "public/oauth-bridge.html", "1b394bbf8583f1a4cf3e27b46457afefcafe054327e78af3bada2ce3d22c4afb" },
                 { "public/oauth-bridge.css", "32a468581ae0ae93c818fe00217a55cdec62dc5cb4796c748003ad4f71bbbbbb" },
